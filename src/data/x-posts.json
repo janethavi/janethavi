@@ -1,7 +1,19 @@
 {
   "source": "https://x.com/JanethAvishka",
-  "syncedAt": "2026-11-05",
+  "syncedAt": "2026-12-03",
   "posts": [
+    {
+      "id": "2128412414278615181",
+      "url": "https://x.com/JanethAvishka/status/2128412414278615181",
+      "date": "2026-12-03T08:53:58.000Z",
+      "displayDate": "Dec 03, 2026",
+      "text": "🎓 Completed my MSc in Data Analytics with Merit from Robert Gordon University!\n\nMy research focused on an agentic AI system that detects, diagnoses and heals failing Kubernetes workloads, using RAG to ground its fixes and graduated autonomy to keep it safe.",
+      "html": "🎓 Completed my MSc in Data Analytics with Merit from Robert Gordon University!<br /><br />My research focused on an agentic AI system that detects, diagnoses and heals failing Kubernetes workloads, using RAG to ground its fixes and graduated autonomy to keep it safe.",
+      "images": [
+        "2128412414278615181-1.jpg"
+      ],
+      "hasVideo": false
+    },
     {
       "id": "2118030524036043242",
       "url": "https://x.com/JanethAvishka/status/2118030524036043242",
