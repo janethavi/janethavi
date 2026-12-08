@@ -7,7 +7,7 @@ isoDate: "2020-03-14"
 readTime: 2 min read
 cover: /images/blog/wangedigala/cover.jpg
 coverAlt: Camping at Wangedigala
-order: 2
+order: 3
 ---
 
 Camping in Sri Lanka offers some of the most breathtaking and rewarding experiences for nature enthusiasts. Our recent adventure was no exception, as we took off on a journey that tested our endurance, rewarded us with stunning vistas, and allowed us to connect with fellow adventurers.

@@ -7,7 +7,7 @@ isoDate: "2019-04-15"
 readTime: 2 min read
 cover: /images/blog/sertum/cover.jpg
 coverAlt: Project Sertum robot
-order: 4
+order: 5
 ---
 
 Sertum is a versatile robot designed to serve and clean, drawing its name from the English word "serving" and the Latin word "dictum". This robot features a main cleaner, two side cleaners, and a cooling fan located at the back. In the front, there is a water dispenser connected to a water compartment, allowing it to release water as needed. Sertum operates via Bluetooth and is controlled through a dedicated Android app, which provides all necessary details for operation.

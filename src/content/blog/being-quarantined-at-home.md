@@ -8,7 +8,7 @@ readTime: 3 min read
 cover: /images/blog/quarantine/cover.jpg
 coverAlt: Working from home during COVID-19
 coverFit: contain
-order: 3
+order: 4
 ---
 
 In recent times, the Covid-19 (Corona) virus has taken center stage, affecting the world both socially and economically. Sri Lanka, my beloved motherland and the pearl of the Indian Ocean, took numerous precautionary measures to contain and control the escalating situation. Despite these efforts, the virus made its way into our country. However, in the face of this adversity, Sri Lankans from all walks of life united under one flag, regardless of religion or race, to support each other and contain the virus.

@@ -7,7 +7,7 @@ isoDate: "2026-03-07"
 readTime: 6 min read
 cover: /images/blog/kolkata/victoria-memorial.jpg
 coverAlt: Victoria Memorial, Kolkata
-order: 1
+order: 2
 ---
 
 Me and my work colleague flew from Sri Lanka for an onsite professional engagement in Kolkata, India. Both of us stepped into a new city with a work agenda in hand. The engagement went well. But this isn't really about that. This is about everything that happened around it, between it, and long after the working sessions wrapped up. The personal experiences, the unexpected moments, the connections that had nothing to do with deliverables. This is a story worth telling.
