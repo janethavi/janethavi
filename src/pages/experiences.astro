@@ -77,12 +77,12 @@ const experiences = [
   <div class="mx-auto max-w-[1200px] space-y-16 px-6 py-14">
     {
       experiences.map((exp) => (
-        <article class="flex flex-col items-start gap-6 md:flex-row">
-          <div class="w-full flex-shrink-0 md:w-[560px]">
+        <article class="flex flex-col items-start gap-6 lg:flex-row">
+          <div class="w-full flex-shrink-0 lg:w-[560px]">
             <img
               src={exp.image}
               alt={exp.title}
-              class={`h-72 w-full rounded-lg md:h-[360px] ${exp.imageFit === 'contain' ? 'object-contain' : 'object-cover'}`}
+              class={`h-72 w-full rounded-lg lg:h-[360px] ${exp.imageFit === 'contain' ? 'object-contain' : 'object-cover'}`}
               loading="lazy"
             />
           </div>
