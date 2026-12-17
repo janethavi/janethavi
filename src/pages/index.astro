@@ -237,7 +237,7 @@ const blobs = [
   <!-- What else I do — blob photo section -->
   <section class="overflow-hidden bg-white px-6 py-12">
     <div class="mx-auto max-w-6xl">
-      <h2 class="mb-10 text-4xl font-bold text-gray-900 md:text-6xl">What else I do?</h2>
+      <h2 class="mb-10 text-4xl font-bold text-gray-900 md:text-6xl">What I do...</h2>
 
       <!-- Desktop blob layout (positions scaled from the live site) -->
       <div class="relative hidden xl:block" style="height: 510px;">
@@ -359,7 +359,7 @@ const blobs = [
   <section class="px-6 py-14">
     <div class="mx-auto max-w-5xl">
       <div class="mb-12 text-center">
-        <h2 class="mb-4 text-4xl font-bold text-gray-900 md:text-5xl">Books I Recommend Reading in 2026</h2>
+        <h2 class="mb-4 text-4xl font-bold text-gray-900 md:text-5xl">Books I Recommend Reading</h2>
         <p class="mx-auto max-w-md text-lg text-gray-500">
           Pages that shaped how I think. Pick one up!
         </p>
@@ -376,7 +376,9 @@ const blobs = [
                 loading="lazy"
               />
               <div>
-                <h3 class="mb-1 text-2xl font-bold text-gray-900">{book.title}</h3>
+                <h3 class="mb-1 text-2xl font-bold text-gray-900 md:mx-auto md:min-h-[4rem] md:max-w-[14rem] md:text-balance">
+                  {book.title}
+                </h3>
                 <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-periwinkle">
                   {book.author}
                 </p>
