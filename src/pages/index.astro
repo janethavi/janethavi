@@ -15,6 +15,12 @@ const books = [
     cover: '/images/books/psychology-of-money.webp',
     note: 'Short stories on why building wealth is more about behaviour than knowledge.',
   },
+  {
+    title: 'The Almanack of Naval Ravikant',
+    author: 'Eric Jorgenson',
+    cover: '/images/books/almanack-of-naval-ravikant.webp',
+    note: "Naval's ideas on building wealth and finding happiness, distilled into one short read.",
+  },
 ];
 
 const blobs = [
@@ -228,40 +234,6 @@ const blobs = [
     </div>
   </section>
 
-  <!-- Books I recommend -->
-  <section class="px-6 py-14">
-    <div class="mx-auto max-w-5xl">
-      <div class="mb-12 text-center">
-        <h2 class="mb-4 text-4xl font-bold text-gray-900 md:text-5xl">Books I Recommend Reading</h2>
-        <p class="mx-auto max-w-md text-lg text-gray-500">
-          Pages that shaped how I think. Pick one up!
-        </p>
-      </div>
-
-      <div class="grid gap-8 md:grid-cols-2">
-        {
-          books.map((book) => (
-            <div class="flex items-start gap-5">
-              <img
-                src={book.cover}
-                alt={`${book.title} by ${book.author} book cover`}
-                class="aspect-[2/3] w-28 flex-shrink-0 rounded-xl object-cover shadow-lg md:w-36"
-                loading="lazy"
-              />
-              <div>
-                <h3 class="mb-1 text-2xl font-bold text-gray-900">{book.title}</h3>
-                <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-periwinkle">
-                  {book.author}
-                </p>
-                <p class="leading-relaxed text-gray-500">{book.note}</p>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
   <!-- What else I do — blob photo section -->
   <section class="overflow-hidden bg-white px-6 py-12">
     <div class="mx-auto max-w-6xl">
@@ -379,6 +351,40 @@ const blobs = [
             ))
           }
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Books I recommend -->
+  <section class="px-6 py-14">
+    <div class="mx-auto max-w-5xl">
+      <div class="mb-12 text-center">
+        <h2 class="mb-4 text-4xl font-bold text-gray-900 md:text-5xl">Books I Recommend Reading in 2026</h2>
+        <p class="mx-auto max-w-md text-lg text-gray-500">
+          Pages that shaped how I think. Pick one up!
+        </p>
+      </div>
+
+      <div class="grid gap-8 md:grid-cols-3 md:gap-10">
+        {
+          books.map((book) => (
+            <div class="flex items-start gap-5 md:flex-col md:items-center md:text-center">
+              <img
+                src={book.cover}
+                alt={`${book.title} by ${book.author} book cover`}
+                class="aspect-[2/3] w-28 flex-shrink-0 rounded-xl object-cover shadow-lg ring-1 ring-gray-200 md:w-40"
+                loading="lazy"
+              />
+              <div>
+                <h3 class="mb-1 text-2xl font-bold text-gray-900">{book.title}</h3>
+                <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-periwinkle">
+                  {book.author}
+                </p>
+                <p class="leading-relaxed text-gray-500">{book.note}</p>
+              </div>
+            </div>
+          ))
+        }
       </div>
     </div>
   </section>
