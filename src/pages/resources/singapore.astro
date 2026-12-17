@@ -1,0 +1,578 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+
+// DRAFT, like /resources/: noindex, not in the sitemap, not linked from the nav.
+// Everything a visitor ticks or types is saved in their own browser (localStorage);
+// nothing is sent anywhere. All content lives in the arrays below: edit freely.
+
+const playlistId = 'PLNRnyCo3jbN4'; // "Days in Singapore" on Days of Janeth
+
+const sections = [
+  { id: 'before', label: 'Before you go' },
+  { id: 'flights', label: 'Flights' },
+  { id: 'stay', label: 'Where to stay' },
+  { id: 'itinerary', label: 'Itinerary' },
+  { id: 'food', label: 'Food' },
+  { id: 'budget', label: 'Budget' },
+  { id: 'videos', label: 'Videos' },
+];
+
+const beforeYouGo = [
+  { id: 'visa', text: 'Visa', note: 'Sri Lankan passport holders need a visa. Check the ICA website for how to apply.' },
+  { id: 'arrival-card', text: 'SG Arrival Card', note: 'Free on the official ICA site or the MyICA app, within 3 days before you land. Avoid look-alike sites that charge a fee.' },
+  { id: 'insurance', text: 'Travel insurance' },
+  { id: 'adapter', text: 'Power adapter', note: 'Singapore uses Type G (three square pins).' },
+  { id: 'card', text: 'A contactless Visa or Mastercard', note: 'Tap it straight on MRT gates and buses.' },
+  { id: 'cash', text: 'Some Singapore dollars in cash', note: 'For hawker stalls that do not take cards.' },
+  { id: 'grab', text: 'Download the Grab app', note: 'For taxis and food delivery.' },
+  { id: 'umbrella', text: 'Umbrella and comfortable shoes', note: 'Rain comes fast, and you will walk a lot.' },
+];
+
+const airlines = {
+  direct: [
+    { name: 'SriLankan Airlines', note: 'Direct from Colombo, about 4 hours' },
+    { name: 'Singapore Airlines', note: 'Direct from Colombo, about 4 hours' },
+  ],
+  oneStop: [
+    { name: 'AirAsia', note: 'Budget, connects via Kuala Lumpur' },
+    { name: 'Batik Air', note: 'Budget, connects via Kuala Lumpur' },
+    { name: 'Malaysia Airlines', note: 'Connects via Kuala Lumpur' },
+  ],
+};
+
+// Links open each site already searching Singapore. Plain links: no affiliate tracking.
+const bookingSites = [
+  { name: 'Booking.com', note: 'Hotels, free cancellation filters', href: 'https://www.booking.com/searchresults.html?ss=Singapore' },
+  { name: 'Agoda', note: 'Often cheapest for Asia', href: 'https://www.agoda.com/city/singapore-sg.html' },
+  { name: 'Trip.com', note: 'Hotels and flight bundles', href: 'https://www.trip.com/hotels/singapore-hotels-list-73/' },
+  { name: 'Airbnb', note: 'Apartments and rooms', href: 'https://www.airbnb.com/s/Singapore/homes' },
+  { name: 'Hostelworld', note: 'Budget hostels', href: 'https://www.hostelworld.com/' },
+];
+
+const areas = [
+  { name: 'Marina Bay', price: '$$$', note: 'Skyline views, next to Gardens by the Bay', map: 'Marina Bay Singapore' },
+  { name: 'Chinatown', price: '$$', note: 'Central, great food, easy MRT', map: 'Chinatown Singapore' },
+  { name: 'Bugis and Kampong Glam', price: '$$', note: 'Good value, well connected', map: 'Bugis Singapore' },
+  { name: 'Little India', price: '$', note: 'Budget-friendly and lively', map: 'Little India Singapore' },
+  { name: 'Orchard', price: '$$$', note: 'Shopping street, quieter at night', map: 'Orchard Road Singapore' },
+  { name: 'Sentosa', price: '$$$', note: 'Resorts and beaches, further from the city', map: 'Sentosa Singapore' },
+];
+
+const days = [
+  {
+    title: 'Marina Bay',
+    items: [
+      { id: 'merlion', text: 'Merlion Park', map: 'Merlion Park Singapore' },
+      { id: 'mbs', text: 'Marina Bay Sands SkyPark Observation Deck', map: 'Marina Bay Sands SkyPark Observation Deck' },
+      { id: 'gardens', text: 'Gardens by the Bay: Supertree Grove, Flower Dome, Cloud Forest', map: 'Gardens by the Bay' },
+      { id: 'rhapsody', text: 'Garden Rhapsody light show at the Supertrees (evening, free)', map: 'Supertree Grove' },
+      { id: 'spectra', text: 'Spectra light and water show at Marina Bay Sands (free)', map: 'Spectra Marina Bay Sands' },
+    ],
+  },
+  {
+    title: 'Culture and food',
+    items: [
+      { id: 'chinatown', text: 'Chinatown and the Buddha Tooth Relic Temple', map: 'Buddha Tooth Relic Temple' },
+      { id: 'maxwell', text: 'Lunch at Maxwell Food Centre', map: 'Maxwell Food Centre' },
+      { id: 'little-india', text: 'Little India and Sri Veeramakaliamman Temple', map: 'Sri Veeramakaliamman Temple' },
+      { id: 'kampong-glam', text: 'Kampong Glam: Sultan Mosque and Haji Lane', map: 'Haji Lane Singapore' },
+      { id: 'lau-pa-sat', text: 'Dinner at Lau Pa Sat (Satay Street opens in the evening)', map: 'Lau Pa Sat' },
+    ],
+  },
+  {
+    title: 'Sentosa',
+    items: [
+      { id: 'cable-car', text: 'Cable car or Sentosa Express to the island', map: 'Singapore Cable Car Mount Faber' },
+      { id: 'uss', text: 'Universal Studios Singapore or S.E.A. Aquarium', map: 'Universal Studios Singapore' },
+      { id: 'palawan', text: 'Palawan Beach and the suspension bridge', map: 'Palawan Beach Sentosa' },
+      { id: 'siloso', text: 'Sunset at Siloso Beach', map: 'Siloso Beach' },
+    ],
+  },
+  {
+    title: 'Green Singapore',
+    items: [
+      { id: 'botanic', text: 'Singapore Botanic Gardens and the National Orchid Garden', map: 'National Orchid Garden' },
+      { id: 'fort-canning', text: 'Fort Canning Park and its Tree Tunnel', map: 'Fort Canning Tree Tunnel' },
+      { id: 'orchard', text: 'Orchard Road', map: 'Orchard Road Singapore' },
+      { id: 'clarke-quay', text: 'Evening at Clarke Quay and a Singapore River cruise', map: 'Clarke Quay' },
+    ],
+  },
+  {
+    title: 'Wildlife day',
+    items: [
+      { id: 'zoo', text: 'Singapore Zoo', map: 'Singapore Zoo' },
+      { id: 'bird-paradise', text: 'Bird Paradise', map: 'Bird Paradise Mandai' },
+      { id: 'night-safari', text: 'Night Safari (evening)', map: 'Night Safari Singapore' },
+    ],
+  },
+  {
+    title: 'Slow day and goodbye',
+    items: [
+      { id: 'ubin', text: 'Bumboat to Pulau Ubin and cycle around the island', map: 'Pulau Ubin' },
+      { id: 'haw-par', text: 'Or: Haw Par Villa', map: 'Haw Par Villa' },
+      { id: 'jewel', text: 'Jewel Changi and the Rain Vortex before your flight', map: 'Jewel Changi Airport Rain Vortex' },
+    ],
+  },
+];
+const minDays = 3;
+
+const food = [
+  { id: 'chicken-rice', text: 'Hainanese chicken rice' },
+  { id: 'chili-crab', text: 'Chilli crab' },
+  { id: 'laksa', text: 'Laksa' },
+  { id: 'kaya-toast', text: 'Kaya toast with kopi' },
+  { id: 'satay', text: 'Satay' },
+  { id: 'char-kway-teow', text: 'Char kway teow' },
+  { id: 'hokkien-mee', text: 'Hokkien mee' },
+  { id: 'ice-kacang', text: 'Ice kacang' },
+];
+
+// Budget defaults, in SGD per person. The LKR rate is editable on the page.
+const budget = [
+  { id: 'hotel', label: 'Hotel, per night', value: 150, perDay: true },
+  { id: 'food', label: 'Food, per day', value: 40, perDay: true },
+  { id: 'transport', label: 'Transport, per day', value: 15, perDay: true },
+  { id: 'attractions', label: 'Attractions, whole trip', value: 150, perDay: false },
+  { id: 'extras', label: 'Shopping and extras, whole trip', value: 100, perDay: false },
+];
+const defaultRate = 230; // LKR per 1 SGD: a rough default, visitors should update it
+const mapsUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+
+const checkClass =
+  'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-gray-300 accent-periwinkle';
+---
+
+<Layout
+  title="Singapore Travel Planner | Janeth Fernando"
+  description="A free, interactive Singapore travel planner: before-you-go checklist, flights from Colombo, a day-by-day itinerary, food to try and a budget calculator."
+  image="/images/resources/singapore-merlion.webp"
+  noindex
+>
+  <PageHero
+    title="Singapore Planner"
+    subtitle="Plan your trip the easy way. Free!"
+    image="/images/resources/singapore-merlion.webp"
+    imageAlt="The Merlion at Marina Bay, Singapore, at night"
+    imagePos="50% 45%"
+  />
+
+  <div id="sg-planner" class="mx-auto max-w-5xl px-6 py-14">
+    <!-- Intro + progress -->
+    <div class="mb-10 text-center">
+      <h2 class="mb-4 text-4xl font-bold text-gray-900 md:text-5xl">Your Singapore trip</h2>
+      <p class="mx-auto max-w-xl text-lg text-gray-500">
+        I spent 6 days in Singapore. Here is everything I would want to know before going. Tick
+        things off as you go: your progress is saved on this device.
+      </p>
+    </div>
+
+    <div class="mb-12 rounded-2xl bg-gray-50 p-6">
+      <div class="mb-2 flex items-center justify-between text-sm">
+        <span class="font-semibold text-gray-900">Your progress</span>
+        <span class="text-gray-500"><span data-progress-text>0</span> done</span>
+      </div>
+      <div class="h-2.5 overflow-hidden rounded-full bg-gray-200">
+        <div data-progress-bar class="h-full w-0 rounded-full bg-periwinkle transition-all duration-500"></div>
+      </div>
+    </div>
+
+    <!-- Section links -->
+    <nav aria-label="Planner sections" class="mb-14 flex flex-wrap justify-center gap-3">
+      {
+        sections.map((s) => (
+          <a
+            href={`#${s.id}`}
+            class="rounded-full border border-gray-200 px-5 py-2 text-sm font-semibold text-gray-700 transition-colors hover:border-periwinkle hover:text-periwinkle"
+          >
+            {s.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <!-- 1. Before you go -->
+    <section id="before" class="mb-20 scroll-mt-28">
+      <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 1</p>
+      <h2 class="mb-8 text-3xl font-bold text-gray-900 md:text-4xl">Before you go</h2>
+      <ul class="grid gap-4 md:grid-cols-2">
+        {
+          beforeYouGo.map((item) => (
+            <li>
+              <label class="flex h-full cursor-pointer items-start gap-4 rounded-2xl border border-gray-200 p-5 transition-colors hover:border-periwinkle has-[:checked]:bg-gray-50">
+                <input type="checkbox" data-key={`before:${item.id}`} class={checkClass} />
+                <span>
+                  <span class="block font-semibold text-gray-900">{item.text}</span>
+                  {item.note && (
+                    <span class="mt-1 block text-sm leading-relaxed text-gray-500">{item.note}</span>
+                  )}
+                </span>
+              </label>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- 2. Flights -->
+    <section id="flights" class="mb-20 scroll-mt-28">
+      <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 2</p>
+      <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Flights from Colombo</h2>
+      <p class="mb-8 leading-relaxed text-gray-500">
+        Compare prices on Google Flights or Skyscanner. Routes and schedules change, so confirm with
+        the airline before you book.
+      </p>
+      <div class="grid gap-8 md:grid-cols-2">
+        <div>
+          <h3 class="mb-4 text-xl font-bold text-gray-900">Direct flights</h3>
+          <ul class="space-y-3">
+            {
+              airlines.direct.map((a) => (
+                <li class="rounded-2xl border border-gray-200 p-5">
+                  <span class="block font-semibold text-gray-900">{a.name}</span>
+                  <span class="text-sm text-gray-500">{a.note}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h3 class="mb-4 text-xl font-bold text-gray-900">One stop, often cheaper</h3>
+          <ul class="space-y-3">
+            {
+              airlines.oneStop.map((a) => (
+                <li class="rounded-2xl border border-gray-200 p-5">
+                  <span class="block font-semibold text-gray-900">{a.name}</span>
+                  <span class="text-sm text-gray-500">{a.note}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Where to stay -->
+    <section id="stay" class="mb-20 scroll-mt-28">
+      <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 3</p>
+      <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Where to stay</h2>
+      <p class="mb-8 leading-relaxed text-gray-500">
+        Pick an area first, then compare prices. Tip: stay within a short walk of an MRT station.
+      </p>
+
+      <h3 class="mb-4 text-xl font-bold text-gray-900">Areas to stay</h3>
+      <ul class="mb-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          areas.map((a) => (
+            <li>
+              <a
+                href={mapsUrl(a.map)}
+                target="_blank"
+                rel="noopener"
+                class="flex h-full flex-col rounded-2xl border border-gray-200 p-5 transition-colors hover:border-periwinkle"
+              >
+                <span class="mb-1 flex items-center justify-between gap-3">
+                  <span class="font-semibold text-gray-900">{a.name}</span>
+                  <span class="text-sm font-semibold text-periwinkle" aria-label={`Price level ${a.price.length} of 3`}>
+                    {a.price}
+                  </span>
+                </span>
+                <span class="text-sm text-gray-500">{a.note}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h3 class="mb-4 text-xl font-bold text-gray-900">Compare and book</h3>
+      <div class="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {
+          bookingSites.map((b) => (
+            <a
+              href={b.href}
+              target="_blank"
+              rel="noopener"
+              class="group flex flex-col rounded-2xl border border-gray-200 px-5 py-3 transition-colors hover:border-periwinkle"
+            >
+              <span class="font-semibold text-gray-900 group-hover:text-periwinkle">{b.name} ↗</span>
+              <span class="text-sm text-gray-500">{b.note}</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <label class="inline-flex cursor-pointer items-center gap-3 rounded-full border border-gray-200 px-5 py-3 transition-colors hover:border-periwinkle has-[:checked]:bg-gray-50">
+        <input type="checkbox" data-key="stay:booked" class={checkClass} />
+        <span class="font-semibold text-gray-900">My stay is booked</span>
+      </label>
+    </section>
+
+    <!-- 4. Itinerary -->
+    <section id="itinerary" class="mb-20 scroll-mt-28">
+      <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 4</p>
+      <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Day-by-day itinerary</h2>
+      <p class="mb-6 leading-relaxed text-gray-500">
+        How many days do you have? Tap a place to open it in Google Maps.
+      </p>
+      <div class="mb-8 flex flex-wrap gap-3" role="group" aria-label="Trip length">
+        {
+          days.slice(minDays - 1).map((_, i) => {
+            const n = i + minDays;
+            return (
+              <button
+                type="button"
+                data-days={n}
+                aria-pressed={n === days.length ? 'true' : 'false'}
+                class="rounded-full border border-gray-200 px-6 py-2.5 font-semibold text-gray-700 transition-colors hover:border-periwinkle aria-pressed:border-periwinkle aria-pressed:bg-periwinkle aria-pressed:text-white"
+              >
+                {n} days
+              </button>
+            );
+          })
+        }
+      </div>
+      <div class="grid gap-6 md:grid-cols-2">
+        {
+          days.map((day, i) => (
+            <div data-day={i + 1} class="rounded-2xl border border-gray-200 p-6">
+              <p class="mb-1 text-sm font-semibold uppercase tracking-wide text-periwinkle">
+                Day {i + 1}
+              </p>
+              <h3 class="mb-4 text-2xl font-bold text-gray-900">{day.title}</h3>
+              <ul class="space-y-3">
+                {day.items.map((item) => (
+                  <li class="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      id={`day-${item.id}`}
+                      data-key={`place:${item.id}`}
+                      class={checkClass}
+                      aria-label={`Done: ${item.text}`}
+                    />
+                    <a
+                      href={mapsUrl(item.map)}
+                      target="_blank"
+                      rel="noopener"
+                      class="leading-relaxed text-gray-600 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-periwinkle hover:decoration-periwinkle"
+                    >
+                      {item.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+      <p class="mt-6 text-sm text-gray-500">
+        Getting around: the MRT is the fastest way. Tap your contactless card at the gates, or grab a
+        Grab when you are tired.
+      </p>
+    </section>
+
+    <!-- 5. Food -->
+    <section id="food" class="mb-20 scroll-mt-28">
+      <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 5</p>
+      <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Food to try</h2>
+      <p class="mb-8 leading-relaxed text-gray-500">
+        Hawker centres are the best value: Maxwell, Lau Pa Sat, Newton and Old Airport Road.
+      </p>
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          food.map((f) => (
+            <li>
+              <label class="flex h-full cursor-pointer items-center gap-3 rounded-2xl border border-gray-200 px-5 py-4 transition-colors hover:border-periwinkle has-[:checked]:bg-gray-50">
+                <input type="checkbox" data-key={`food:${f.id}`} class={checkClass} />
+                <span class="font-semibold text-gray-900">{f.text}</span>
+              </label>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- 6. Budget -->
+    <section id="budget" class="mb-20 scroll-mt-28">
+      <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 6</p>
+      <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Budget calculator</h2>
+      <p class="mb-8 leading-relaxed text-gray-500">
+        Per person, in Singapore dollars (SGD), not counting flights. Change any number to fit your
+        trip.
+      </p>
+      <div class="grid gap-8 md:grid-cols-[1fr_320px]">
+        <div class="space-y-4">
+          {
+            budget.map((b) => (
+              <label class="flex items-center justify-between gap-4 rounded-2xl border border-gray-200 px-5 py-3">
+                <span class="text-gray-700">{b.label}</span>
+                <span class="flex items-center gap-2">
+                  <span class="text-sm text-gray-400">SGD</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="5"
+                    inputmode="decimal"
+                    value={b.value}
+                    data-budget={b.id}
+                    data-per-day={b.perDay ? 'true' : 'false'}
+                    class="w-24 rounded-lg border border-gray-200 px-3 py-2 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+                  />
+                </span>
+              </label>
+            ))
+          }
+          <label class="flex items-center justify-between gap-4 rounded-2xl border border-dashed border-gray-300 px-5 py-3">
+            <span class="text-gray-700">
+              Exchange rate
+              <span class="block text-sm text-gray-400">LKR for 1 SGD: check today's rate</span>
+            </span>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              inputmode="decimal"
+              value={defaultRate}
+              data-rate
+              class="w-24 rounded-lg border border-gray-200 px-3 py-2 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+            />
+          </label>
+        </div>
+        <div class="flex flex-col justify-center rounded-2xl bg-gray-950 p-8 text-center text-white">
+          <p class="mb-2 text-gray-300">
+            Estimated total for <span data-budget-days>{days.length}</span> days
+          </p>
+          <p class="mb-2 text-4xl font-bold">SGD <span data-total-sgd>–</span></p>
+          <p class="text-lg text-periwinkle">≈ LKR <span data-total-lkr>–</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Videos (secondary) -->
+    <section id="videos" class="mb-16 scroll-mt-28">
+      <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Bonus</p>
+      <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Watch my Singapore trip</h2>
+      <p class="mb-8 leading-relaxed text-gray-500">
+        See these places before you go, on my channel Days of Janeth.
+      </p>
+      <div class="aspect-video overflow-hidden rounded-2xl bg-gray-100">
+        <iframe
+          src={`https://www.youtube.com/embed/videoseries?list=${playlistId}`}
+          title="Days in Singapore — Days of Janeth"
+          class="h-full w-full"
+          frameborder="0"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+      </div>
+    </section>
+
+    <div class="text-center">
+      <button
+        type="button"
+        data-reset
+        class="text-sm text-gray-400 underline underline-offset-4 transition-colors hover:text-gray-700"
+      >
+        Clear my ticks and start over
+      </button>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const KEY = 'sg-planner-v1';
+  type State = { checks: Record<string, boolean>; days?: number; budget: Record<string, string> };
+
+  const root = document.getElementById('sg-planner');
+  if (root) {
+    let state: State = { checks: {}, budget: {} };
+    try {
+      state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    } catch {
+      /* storage blocked or corrupt: start fresh */
+    }
+    const save = () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch {
+        /* private mode: still works, just not remembered */
+      }
+    };
+
+    const checks = [...root.querySelectorAll<HTMLInputElement>('input[type=checkbox][data-key]')];
+    const dayCards = [...root.querySelectorAll<HTMLElement>('[data-day]')];
+    const dayButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-days]')];
+    const budgetInputs = [...root.querySelectorAll<HTMLInputElement>('[data-budget]')];
+    const rateInput = root.querySelector<HTMLInputElement>('[data-rate]');
+    const maxDays = dayCards.length;
+    let tripDays = state.days && state.days <= maxDays ? state.days : maxDays;
+
+    const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+
+    const updateProgress = () => {
+      // Only count places in the days the visitor picked.
+      const visible = checks.filter((c) => !c.closest('[data-day]')?.hasAttribute('hidden'));
+      const done = visible.filter((c) => c.checked).length;
+      root.querySelector('[data-progress-text]')!.textContent = `${done} of ${visible.length}`;
+      (root.querySelector('[data-progress-bar]') as HTMLElement).style.width =
+        `${visible.length ? (done / visible.length) * 100 : 0}%`;
+    };
+
+    const updateBudget = () => {
+      let sgd = 0;
+      for (const input of budgetInputs) {
+        const v = Math.max(0, Number(input.value) || 0);
+        sgd += input.dataset.perDay === 'true' ? v * tripDays : v;
+      }
+      const rate = Math.max(0, Number(rateInput?.value) || 0);
+      root.querySelector('[data-total-sgd]')!.textContent = fmt(sgd);
+      root.querySelector('[data-total-lkr]')!.textContent = fmt(sgd * rate);
+      root.querySelector('[data-budget-days]')!.textContent = String(tripDays);
+    };
+
+    const setDays = (n: number) => {
+      tripDays = n;
+      dayCards.forEach((card) => card.toggleAttribute('hidden', Number(card.dataset.day) > n));
+      dayButtons.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.days) === n)));
+      updateProgress();
+      updateBudget();
+    };
+
+    // Restore saved state
+    checks.forEach((c) => (c.checked = !!state.checks[c.dataset.key!]));
+    budgetInputs.forEach((i) => {
+      if (state.budget[i.dataset.budget!] !== undefined) i.value = state.budget[i.dataset.budget!];
+    });
+    if (rateInput && state.budget.rate !== undefined) rateInput.value = state.budget.rate;
+
+    // Wire up
+    checks.forEach((c) =>
+      c.addEventListener('change', () => {
+        state.checks[c.dataset.key!] = c.checked;
+        save();
+        updateProgress();
+      }),
+    );
+    dayButtons.forEach((b) =>
+      b.addEventListener('click', () => {
+        state.days = Number(b.dataset.days);
+        save();
+        setDays(state.days);
+      }),
+    );
+    [...budgetInputs, ...(rateInput ? [rateInput] : [])].forEach((i) =>
+      i.addEventListener('input', () => {
+        state.budget[i.dataset.budget ?? 'rate'] = i.value;
+        save();
+        updateBudget();
+      }),
+    );
+    root.querySelector('[data-reset]')?.addEventListener('click', () => {
+      state.checks = {};
+      save();
+      checks.forEach((c) => (c.checked = false));
+      updateProgress();
+    });
+
+    setDays(tripDays);
+  }
+</script>
