@@ -37,7 +37,11 @@ const sections = [
 const placeGroups = [
   { id: 'sights', title: 'Attractions' },
   { id: 'culture', title: 'Cultural and heritage places' },
-  { id: 'hawker', title: 'Hawker centres' },
+  {
+    id: 'changi',
+    title: 'At Changi Airport',
+    note: 'Changi is an attraction on its own. These go on your last day, before your flight. Jewel is open to everyone; the rest need your boarding pass.',
+  },
 ];
 const places = [
   // Attractions
@@ -73,27 +77,18 @@ const places = [
   { id: 'battlebox', cat: 'culture', area: 'Fort Canning', text: 'The Battlebox at Fort Canning (WWII bunker)', map: 'The Battlebox Fort Canning', price: 20, hours: 1, lat: 1.2937, lng: 103.8467 }, // paid
   { id: 'fort-siloso', cat: 'culture', area: 'Sentosa', text: 'Fort Siloso: WWII coastal fort and museum', map: 'Fort Siloso Sentosa', price: 0, hours: 1.5, lat: 1.2601, lng: 103.8106 },
   { id: 'haw-par', cat: 'culture', area: 'West', text: 'Haw Par Villa', map: 'Haw Par Villa', price: 0, hours: 1.5, lat: 1.283, lng: 103.782 },
-  // Hawker centres
-  { id: 'maxwell', cat: 'hawker', area: 'Chinatown', text: 'Maxwell Food Centre', map: 'Maxwell Food Centre', price: 0, hours: 1, lat: 1.2803, lng: 103.8448 },
-  { id: 'lau-pa-sat', cat: 'hawker', area: 'Downtown', text: 'Lau Pa Sat (Satay Street at night)', map: 'Lau Pa Sat', price: 0, hours: 1.5, evening: true, lat: 1.2806, lng: 103.8504 },
+  // At Changi Airport: no map position, they go on the last day of the itinerary
+  { id: 'rain-vortex', cat: 'changi', area: 'Jewel', text: 'HSBC Rain Vortex (light show in the evening)', map: 'HSBC Rain Vortex Jewel Changi', price: 0, hours: 0.5 },
+  { id: 'forest-valley', cat: 'changi', area: 'Jewel', text: 'Shiseido Forest Valley', map: 'Shiseido Forest Valley Jewel', price: 0, hours: 1 },
+  { id: 'canopy-park', cat: 'changi', area: 'Jewel', text: 'Canopy Park', map: 'Canopy Park Jewel Changi', price: 8, hours: 1.5 },
+  { id: 'butterfly-garden', cat: 'changi', area: 'Terminal 3, after immigration', text: 'Butterfly Garden', map: 'Butterfly Garden Changi Terminal 3', price: 0, hours: 0.5 },
+  { id: 'cactus-garden', cat: 'changi', area: 'Terminal 1, after immigration', text: 'Cactus Garden', map: 'Cactus Garden Changi Terminal 1', price: 0, hours: 0.5 },
+  { id: 'slide', cat: 'changi', area: 'Terminal 3, after immigration', text: 'The Slide@T3', map: 'The Slide T3 Changi Airport', price: 0, hours: 0.5 },
 ];
 const fmtHours = (h: number) => (h < 1 ? `${h * 60} min` : `${h} h`);
 
 // Things to see at Changi Airport, saved for the day you fly home.
 // public: Jewel is open to everyone; the rest are past immigration (boarding pass needed).
-const changi = [
-  { id: 'rain-vortex', text: 'HSBC Rain Vortex (light show in the evening)', map: 'HSBC Rain Vortex Jewel Changi', price: 0, public: true },
-  { id: 'forest-valley', text: 'Shiseido Forest Valley', map: 'Shiseido Forest Valley Jewel', price: 0, public: true },
-  { id: 'canopy-park', text: 'Canopy Park', map: 'Canopy Park Jewel Changi', price: 8, public: true },
-  { id: 'butterfly-garden', text: 'Butterfly Garden (Terminal 3)', map: 'Butterfly Garden Changi Terminal 3', price: 0, public: false },
-  { id: 'cactus-garden', text: 'Cactus Garden (Terminal 1)', map: 'Cactus Garden Changi Terminal 1', price: 0, public: false },
-  { id: 'slide', text: 'The Slide@T3', map: 'The Slide T3 Changi Airport', price: 0, public: false },
-];
-const changiGroups = [
-  { title: 'Jewel', note: 'Open to everyone, linked to Terminal 1', items: changi.filter((c) => c.public) },
-  { title: 'After immigration', note: 'You need your boarding pass', items: changi.filter((c) => !c.public) },
-];
-
 // "Learn about Singapore": optional reading, not part of the planner.
 const facts = [
   { label: 'Independence', value: '9 August 1965' },
@@ -305,53 +300,6 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
       <h2 class="text-4xl font-bold text-gray-900 md:text-5xl">Singapore Trip Planner</h2>
     </div>
 
-    <!-- Currency: one place to set the exchange rate for the whole planner -->
-    <div
-      id="currency"
-      class="mx-auto mb-8 flex max-w-2xl scroll-mt-28 flex-col items-center gap-3 rounded-2xl bg-gray-50 px-6 py-4 text-center sm:flex-row sm:justify-between sm:text-left"
-    >
-      <p class="text-sm text-gray-600">
-        Set how many of you are travelling. Rough prices are shown in Singapore dollars (SGD). Type your own costs in SGD or Sri Lankan rupees (LKR): pick the currency next to each box. The exchange rate is updated daily, and you can change it.
-      </p>
-      <div class="flex flex-shrink-0 flex-col items-center gap-2 sm:items-end">
-      <label class="flex items-center gap-2 text-sm font-semibold text-gray-900">
-        Travellers
-        <input
-          type="number"
-          min="1"
-          max="30"
-          step="1"
-          inputmode="numeric"
-          value={defaultPeople}
-          data-people
-          aria-label="Number of travellers"
-          class="w-16 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
-        />
-      </label>
-      <label class="flex items-center gap-2 text-sm font-semibold text-gray-900">
-        1 SGD =
-        <input
-          type="number"
-          min="1"
-          step="any"
-          inputmode="decimal"
-          value={defaultRate}
-          data-rate
-          aria-label="Exchange rate: LKR for 1 SGD"
-          class="w-24 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
-        />
-        LKR
-      </label>
-      <!-- Filled in by the script: where the rate came from, and a way back to the live rate -->
-      <p class="text-xs text-gray-500" aria-live="polite">
-        <span data-rate-status>Rough rate. Type your own if you like.</span>
-        <button type="button" data-rate-live hidden class="ml-1 text-periwinkle underline underline-offset-2 hover:text-gray-900">
-          Use today's rate
-        </button>
-      </p>
-      </div>
-    </div>
-
     <!-- Section links -->
     <nav aria-label="Planner sections" class="mb-14 flex flex-wrap justify-center gap-3">
       {
@@ -370,9 +318,22 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
     <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-10">
       <div>
         <!-- 1. Places to visit -->
-        <section id="places" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 1</p>
-          <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Places to visit</h2>
+        <!-- Each step opens and closes; links to a step open it (see the script) -->
+        <section id="places" class="scroll-mt-28 border-t border-gray-200">
+          <details class="group" open>
+            <summary class="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-8 [&::-webkit-details-marker]:hidden">
+              <span class="mb-2 block text-sm uppercase tracking-wider text-gray-500">Step 1</span>
+              <h2 class="text-3xl font-bold text-gray-900 md:text-4xl">Places to visit</h2>
+              <span
+                aria-hidden="true"
+                class="col-start-2 row-span-2 row-start-1 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-transform group-open:rotate-180"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </span>
+            </summary>
+            <div class="pb-12">
           <p class="mb-8 leading-relaxed text-gray-500">
             Tick everything you want to see. You don't need to plan the days: your itinerary is built
             for you from what is close together and how long each place takes. Tap a name to open it
@@ -381,17 +342,39 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
           {
             placeGroups.map((g) => (
               <div class="mb-10">
-                <h3 class="mb-4 text-xl font-bold text-gray-900">{g.title}</h3>
-                <ul class="grid gap-3 md:grid-cols-2">
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <h3 class="text-xl font-bold text-gray-900">{g.title}</h3>
+                  <!-- Show all, only free or only paid places. Only hides cards: picks still count. -->
+                  <div role="group" aria-label={`Filter ${g.title.toLowerCase()} by price`} class="inline-flex rounded-full border border-gray-200 p-1 text-sm">
+                    {[
+                      ['all', 'All'],
+                      ['free', 'Free'],
+                      ['paid', 'Paid'],
+                    ].map(([value, label]) => (
+                      <button
+                        type="button"
+                        data-price-filter={value}
+                        data-filter-group={g.id}
+                        aria-pressed={value === 'all' ? 'true' : 'false'}
+                        class="rounded-full px-4 py-1.5 font-semibold text-gray-600 transition-colors hover:text-gray-900 aria-pressed:bg-gray-900 aria-pressed:text-white"
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {g.note && <p class="-mt-1 mb-4 text-sm leading-relaxed text-gray-500">{g.note}</p>}
+                <ul data-filter-list={g.id} class="grid gap-3 md:grid-cols-2">
                   {places
                     .filter((pl) => pl.cat === g.id)
                     .map((pl) => (
-                      <li class="flex items-start gap-3 rounded-2xl border border-gray-200 p-4 transition-colors hover:border-periwinkle has-[:checked]:border-periwinkle has-[:checked]:bg-periwinkle/5">
+                      <li data-cost-type={pl.price ? 'paid' : 'free'} class="flex items-start gap-3 rounded-2xl border border-gray-200 p-4 transition-colors hover:border-periwinkle has-[:checked]:border-periwinkle has-[:checked]:bg-periwinkle/5">
                         <input
                           type="checkbox"
                           data-key={`place:${pl.id}`}
                           data-price={pl.price}
-                          data-stop
+                          data-stop={pl.cat === 'changi' ? undefined : ''}
+                          data-slot={pl.cat === 'changi' ? 'changi' : undefined}
                           data-lat={pl.lat}
                           data-lng={pl.lng}
                           data-hours={pl.hours}
@@ -431,68 +414,31 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
               </div>
             ))
           }
-          <!-- At Changi Airport: picked spots go on the last day of the itinerary -->
-          <div class="mt-6 rounded-2xl border border-gray-200 p-5 sm:p-6">
-            <p class="mb-1 text-sm font-semibold uppercase tracking-wide text-periwinkle">Your last day</p>
-            <h3 class="mb-2 text-2xl font-bold text-gray-900">At Changi Airport</h3>
-            <p class="mb-5 text-sm leading-relaxed text-gray-500">
-              Changi is an attraction on its own. Get there early and tick what you want to see before
-              your flight.
-            </p>
-            <div class="grid gap-6 md:grid-cols-2">
-              {
-                changiGroups.map((g) => (
-                  <div>
-                    <p class="font-semibold text-gray-900">{g.title}</p>
-                    <p class="mb-3 text-sm text-gray-400">{g.note}</p>
-                    <ul class="space-y-3">
-                      {g.items.map((item) => (
-                        <li class="flex items-start gap-3">
-                          <input
-                            type="checkbox"
-                            data-key={`place:${item.id}`}
-                            data-price={item.price}
-                            data-slot="changi"
-                            data-name={item.text}
-                            class={checkClass}
-                            aria-label={`Visit ${item.text}`}
-                          />
-                          <span class="flex min-w-0 flex-1 items-start justify-between gap-3">
-                            <a
-                              href={mapsUrl(item.map)}
-                              target="_blank"
-                              rel="noopener"
-                              class="min-w-0 break-words leading-relaxed text-gray-600 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-periwinkle hover:decoration-periwinkle"
-                            >
-                              {item.text}
-                            </a>
-                            <span
-                              class:list={[
-                                'mt-0.5 flex-shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold',
-                                item.price ? 'bg-periwinkle/15 text-gray-900' : 'bg-gray-100 text-gray-500',
-                              ]}
-                            >
-                              {item.price ? `~SGD ${item.price}` : 'Free'}
-                            </span>
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))
-              }
-            </div>
-          </div>
-          <p class="mt-6 text-sm leading-relaxed text-gray-500">
+          <p class="text-sm leading-relaxed text-gray-500">
             Ticket prices are rough adult prices and change often: check the official site before
             you book.
           </p>
+            </div>
+          </details>
         </section>
 
         <!-- 2. Where to stay -->
-        <section id="stay" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 2</p>
-          <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Where to stay</h2>
+        <!-- Each step opens and closes; links to a step open it (see the script) -->
+        <section id="stay" class="scroll-mt-28 border-t border-gray-200">
+          <details class="group">
+            <summary class="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-8 [&::-webkit-details-marker]:hidden">
+              <span class="mb-2 block text-sm uppercase tracking-wider text-gray-500">Step 2</span>
+              <h2 class="text-3xl font-bold text-gray-900 md:text-4xl">Where to stay</h2>
+              <span
+                aria-hidden="true"
+                class="col-start-2 row-span-2 row-start-1 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-transform group-open:rotate-180"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </span>
+            </summary>
+            <div class="pb-12">
           <p class="mb-8 leading-relaxed text-gray-500">
             Pick an area to see a rough hotel price, then adjust it to match what you find. Tip: stay
             within a short walk of an MRT station or bus stop.
@@ -595,12 +541,27 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             <input type="checkbox" data-key="stay:booked" class={checkClass} />
             <span class="font-semibold text-gray-900">My stay is booked</span>
           </label>
+            </div>
+          </details>
         </section>
 
         <!-- 3. Food -->
-        <section id="food" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 3</p>
-          <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Food</h2>
+        <!-- Each step opens and closes; links to a step open it (see the script) -->
+        <section id="food" class="scroll-mt-28 border-t border-gray-200">
+          <details class="group">
+            <summary class="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-8 [&::-webkit-details-marker]:hidden">
+              <span class="mb-2 block text-sm uppercase tracking-wider text-gray-500">Step 3</span>
+              <h2 class="text-3xl font-bold text-gray-900 md:text-4xl">Food</h2>
+              <span
+                aria-hidden="true"
+                class="col-start-2 row-span-2 row-start-1 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-transform group-open:rotate-180"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </span>
+            </summary>
+            <div class="pb-12">
           <p class="mb-8 leading-relaxed text-gray-500">
             How do you like to eat? Pick a style for a rough daily price, then adjust it.
           </p>
@@ -651,12 +612,27 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             </p>
           </div>
 
+            </div>
+          </details>
         </section>
 
         <!-- 4. Transport -->
-        <section id="transport" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 4</p>
-          <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Getting around</h2>
+        <!-- Each step opens and closes; links to a step open it (see the script) -->
+        <section id="transport" class="scroll-mt-28 border-t border-gray-200">
+          <details class="group">
+            <summary class="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-8 [&::-webkit-details-marker]:hidden">
+              <span class="mb-2 block text-sm uppercase tracking-wider text-gray-500">Step 4</span>
+              <h2 class="text-3xl font-bold text-gray-900 md:text-4xl">Getting around</h2>
+              <span
+                aria-hidden="true"
+                class="col-start-2 row-span-2 row-start-1 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-transform group-open:rotate-180"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </span>
+            </summary>
+            <div class="pb-12">
           <p class="mb-8 leading-relaxed text-gray-500">
             Public transport keeps costs low. Grab is easy but costs a lot more. Pick a style, then
             adjust the daily price.
@@ -711,12 +687,27 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             Tip: tap a contactless Visa or Mastercard straight on the MRT gates and buses. No travel
             card needed.
           </p>
+            </div>
+          </details>
         </section>
 
         <!-- 5. Flights -->
-        <section id="flights" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 5</p>
-          <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Flights from Colombo</h2>
+        <!-- Each step opens and closes; links to a step open it (see the script) -->
+        <section id="flights" class="scroll-mt-28 border-t border-gray-200">
+          <details class="group">
+            <summary class="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-8 [&::-webkit-details-marker]:hidden">
+              <span class="mb-2 block text-sm uppercase tracking-wider text-gray-500">Step 5</span>
+              <h2 class="text-3xl font-bold text-gray-900 md:text-4xl">Flights from Colombo</h2>
+              <span
+                aria-hidden="true"
+                class="col-start-2 row-span-2 row-start-1 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-transform group-open:rotate-180"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </span>
+            </summary>
+            <div class="pb-12">
           <p class="mb-8 leading-relaxed text-gray-500">
             Pick an airline to add a rough return fare to your budget, then adjust it to the price you
             find. Compare on Google Flights or Skyscanner, and confirm with the airline before you book.
@@ -776,12 +767,27 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
               <span class="text-xl font-bold text-gray-900">SGD <span data-out="sum-flight">0</span></span>
             </p>
           </div>
+            </div>
+          </details>
         </section>
 
         <!-- 6. Itinerary (generated in the browser from the picks above) -->
-        <section id="itinerary" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 6</p>
-          <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">My itinerary</h2>
+        <!-- Each step opens and closes; links to a step open it (see the script) -->
+        <section id="itinerary" class="scroll-mt-28 border-t border-gray-200">
+          <details class="group">
+            <summary class="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-8 [&::-webkit-details-marker]:hidden">
+              <span class="mb-2 block text-sm uppercase tracking-wider text-gray-500">Step 6</span>
+              <h2 class="text-3xl font-bold text-gray-900 md:text-4xl">My itinerary</h2>
+              <span
+                aria-hidden="true"
+                class="col-start-2 row-span-2 row-start-1 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-transform group-open:rotate-180"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </span>
+            </summary>
+            <div class="pb-12">
           <p class="mb-8 leading-relaxed text-gray-500">
             Built automatically from your picks: nearby places share a day, long visits get their own,
             and evening shows go at night. Times are rough and include travel.
@@ -790,12 +796,27 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             Tick some places to visit in Step 1 and your day-by-day plan appears here.
           </p>
           <ol data-itinerary class="space-y-4"></ol>
+            </div>
+          </details>
         </section>
 
         <!-- 7. Before you go -->
-        <section id="before" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 7</p>
-          <h2 class="mb-8 text-3xl font-bold text-gray-900 md:text-4xl">Before you go</h2>
+        <!-- Each step opens and closes; links to a step open it (see the script) -->
+        <section id="before" class="scroll-mt-28 border-t border-gray-200">
+          <details class="group">
+            <summary class="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-8 [&::-webkit-details-marker]:hidden">
+              <span class="mb-2 block text-sm uppercase tracking-wider text-gray-500">Step 7</span>
+              <h2 class="text-3xl font-bold text-gray-900 md:text-4xl">Before you go</h2>
+              <span
+                aria-hidden="true"
+                class="col-start-2 row-span-2 row-start-1 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-transform group-open:rotate-180"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </span>
+            </summary>
+            <div class="pb-12">
           <ul class="grid gap-4 md:grid-cols-2">
             {
               beforeYouGo.map((item) => (
@@ -813,12 +834,27 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
               ))
             }
           </ul>
+            </div>
+          </details>
         </section>
 
         <!-- 8. Tips -->
-        <section id="tips" class="mb-20 scroll-mt-28 lg:mb-0">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 8</p>
-          <h2 class="mb-8 text-3xl font-bold text-gray-900 md:text-4xl">Tips</h2>
+        <!-- Each step opens and closes; links to a step open it (see the script) -->
+        <section id="tips" class="scroll-mt-28 border-t border-gray-200 mb-20 border-b lg:mb-0">
+          <details class="group">
+            <summary class="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-8 [&::-webkit-details-marker]:hidden">
+              <span class="mb-2 block text-sm uppercase tracking-wider text-gray-500">Step 8</span>
+              <h2 class="text-3xl font-bold text-gray-900 md:text-4xl">Tips</h2>
+              <span
+                aria-hidden="true"
+                class="col-start-2 row-span-2 row-start-1 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-transform group-open:rotate-180"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </span>
+            </summary>
+            <div class="pb-12">
           <ul class="grid gap-4 md:grid-cols-2">
             {
               tips.map((t) => (
@@ -871,6 +907,8 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
               ))
             }
           </ul>
+            </div>
+          </details>
         </section>
       </div>
 
@@ -878,10 +916,44 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
       <aside id="budget" class="mb-20 scroll-mt-28 lg:sticky lg:top-24 lg:mb-0">
         <div class="rounded-2xl border border-gray-200 p-5">
           <h2 class="mb-1 text-xl font-bold text-gray-900">Rough budget</h2>
-          <p class="mb-4 text-sm text-gray-500">
-            For <span data-out="people">1</span> <span data-out="people-word">people</span>, rough prices.
-            <a href="#currency" class="text-periwinkle underline underline-offset-2">Change</a>
-          </p>
+          <p class="mb-4 text-sm text-gray-500">Rough prices. Change these to fit your trip.</p>
+
+          <!-- Trip settings: travellers and the one exchange rate for the whole planner -->
+          <div id="currency" class="mb-4 scroll-mt-28 space-y-3 rounded-xl bg-gray-50 p-4">
+            <label class="flex items-center justify-between gap-3 text-sm font-semibold text-gray-900">
+              Travellers
+              <input
+                type="number"
+                min="1"
+                max="30"
+                step="1"
+                inputmode="numeric"
+                value={defaultPeople}
+                data-people
+                aria-label="Number of travellers"
+                class="w-20 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+              />
+            </label>
+            <label class="flex items-center justify-between gap-3 text-sm font-semibold text-gray-900">
+              1 SGD in LKR
+              <input
+                type="number"
+                min="1"
+                step="any"
+                inputmode="decimal"
+                value={defaultRate}
+                data-rate
+                aria-label="Exchange rate: LKR for 1 SGD"
+                class="w-20 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+              />
+            </label>
+            <p class="text-xs leading-relaxed text-gray-500" aria-live="polite">
+              <span data-rate-status>Rough rate. Type your own if you like.</span>
+              <button type="button" data-rate-live hidden class="ml-1 text-periwinkle underline underline-offset-2 hover:text-gray-900">
+                Use today's rate
+              </button>
+            </p>
+          </div>
 
           <div class="mb-4 rounded-xl bg-gray-950 p-5 text-center text-white">
             <p class="mb-1 text-sm text-gray-300">
@@ -890,7 +962,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             <p class="text-3xl font-bold">SGD <span data-out="total">0</span></p>
             <p class="text-periwinkle">≈ LKR <span data-out="lkr">0</span></p>
             <p class="mt-2 border-t border-white/15 pt-2 text-sm text-gray-300">
-              SGD <span data-out="per-person">0</span> per person
+              For <span data-out="people">1</span> <span data-out="people-word">people</span> · SGD <span data-out="per-person">0</span> each
             </p>
           </div>
           <p data-empty class="mb-4 rounded-xl bg-gray-50 p-3 text-center text-sm text-gray-500">
@@ -905,7 +977,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
               <dd class="font-semibold text-gray-900">SGD <span data-out="sum-flight">0</span></dd>
             </div>
             <div class="flex justify-between gap-3">
-              <dt class="text-gray-600">Tickets (<span data-out="places">0</span> places)</dt>
+              <dt class="text-gray-600">Tickets (<span data-out="places">0</span> <span data-out="places-word">places</span>)</dt>
               <dd class="font-semibold text-gray-900">SGD <span data-out="tickets">0</span></dd>
             </div>
             <div class="flex justify-between gap-3">
@@ -937,10 +1009,6 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             </div>
           </dl>
 
-          <p class="border-t border-gray-200 pt-3 text-xs text-gray-400">
-            At 1 SGD = <span data-out="rate">{defaultRate}</span> LKR.
-            <a href="#currency" class="text-periwinkle underline underline-offset-2">Change</a>
-          </p>
         </div>
       </aside>
     </div>
@@ -1100,7 +1168,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
     class="fixed inset-x-4 bottom-4 z-40 hidden items-center justify-between rounded-full bg-gray-950 px-6 py-3 text-white shadow-xl lg:!hidden"
   >
     <span class="text-sm text-gray-300">
-      <span data-out="places">0</span> places · <span data-out="days">0</span>d / <span
+      <span data-out="places">0</span> <span data-out="places-word">places</span> · <span data-out="days">0</span>d / <span
         data-out="nights">0</span
       >n
     </span>
@@ -1184,6 +1252,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
       }
 
       out('places', picked.length);
+      out('places-word', picked.length === 1 ? 'place' : 'places');
       out('people', people);
       out('people-word', people === 1 ? 'person' : 'people');
       out('rooms', rooms);
@@ -1508,6 +1577,31 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
         update();
       });
     });
+    // Steps are collapsible: a link to a step (section links, budget panel) opens it first.
+    const openStep = (hash: string) => {
+      const target = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+      target?.querySelector('details')?.setAttribute('open', '');
+    };
+    document.addEventListener('click', (e) => {
+      const link = (e.target as Element).closest?.('a[href^="#"]');
+      if (link) openStep(link.getAttribute('href')!);
+    });
+    window.addEventListener('hashchange', () => openStep(location.hash));
+    openStep(location.hash);
+
+    // Free / paid switch on each place group. It only hides cards; ticked places still count.
+    root.querySelectorAll<HTMLButtonElement>('[data-price-filter]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const group = btn.dataset.filterGroup;
+        const show = btn.dataset.priceFilter;
+        root
+          .querySelectorAll<HTMLButtonElement>(`[data-filter-group="${group}"]`)
+          .forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        root
+          .querySelectorAll<HTMLElement>(`[data-filter-list="${group}"] > li`)
+          .forEach((li) => li.classList.toggle('hidden', show !== 'all' && li.dataset.costType !== show));
+      }),
+    );
     // Start over: forget every tick, pick and price, then show the page fresh.
     root.querySelector('[data-reset]')?.addEventListener('click', () => {
       try {
