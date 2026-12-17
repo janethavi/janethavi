@@ -17,83 +17,67 @@ const sections = [
   { id: 'stay', label: 'Where to stay' },
   { id: 'food', label: 'Food' },
   { id: 'transport', label: 'Transport' },
-  { id: 'shopping', label: 'Shopping' },
   { id: 'flights', label: 'Flights' },
   { id: 'itinerary', label: 'My itinerary' },
   { id: 'before', label: 'Before you go' },
-  { id: 'apps', label: 'Apps' },
   { id: 'tips', label: 'Tips' },
+  { id: 'shopping', label: 'Shopping' },
   { id: 'budget', label: 'Budget' },
   { id: 'learn', label: 'Learn about Singapore' },
   { id: 'videos', label: 'Videos' },
 ];
 
-// price: rough adult ticket in SGD for a tourist (0 = free). Prices change: update freely.
-// Marked `// paid` = what Janeth actually paid per person in Aug 2026 (LKR / 260).
-// slot: morning | afternoon | evening, used to order each day of the generated itinerary.
-const days = [
-  {
-    title: 'Marina Bay',
-    items: [
-      { id: 'merlion', text: 'Merlion Park', map: 'Merlion Park Singapore', price: 0, slot: 'morning' },
-      { id: 'mbs', text: 'Marina Bay Sands SkyPark Observation Deck', map: 'Marina Bay Sands SkyPark Observation Deck', price: 38, slot: 'evening' }, // paid
-      { id: 'domes', text: 'Gardens by the Bay: Flower Dome and Cloud Forest', map: 'Gardens by the Bay Flower Dome', price: 24, slot: 'afternoon' }, // paid
-      { id: 'artscience', text: 'ArtScience Museum', map: 'ArtScience Museum Singapore', price: 19, slot: 'afternoon' }, // paid
-      { id: 'flyer', text: 'Singapore Flyer', map: 'Singapore Flyer', price: 40, slot: 'evening' }, // paid
-      { id: 'rhapsody', text: 'Supertree Grove and the Garden Rhapsody light show (evening)', map: 'Supertree Grove', price: 0, slot: 'evening' },
-      { id: 'spectra', text: 'Spectra light and water show at Marina Bay Sands', map: 'Spectra Marina Bay Sands', price: 0, slot: 'evening' },
-    ],
-  },
-  {
-    title: 'Culture and food',
-    items: [
-      { id: 'chinatown', text: 'Chinatown and the Buddha Tooth Relic Temple', map: 'Buddha Tooth Relic Temple', price: 0, slot: 'morning' },
-      { id: 'maxwell', text: 'Lunch at Maxwell Food Centre', map: 'Maxwell Food Centre', price: 0, slot: 'afternoon' },
-      { id: 'little-india', text: 'Little India and Sri Veeramakaliamman Temple', map: 'Sri Veeramakaliamman Temple', price: 0, slot: 'afternoon' },
-      { id: 'kampong-glam', text: 'Kampong Glam: Sultan Mosque and Haji Lane', map: 'Haji Lane Singapore', price: 0, slot: 'afternoon' },
-      { id: 'lau-pa-sat', text: 'Dinner at Lau Pa Sat (Satay Street opens in the evening)', map: 'Lau Pa Sat', price: 0, slot: 'evening' },
-    ],
-  },
-  {
-    title: 'Sentosa',
-    items: [
-      { id: 'cable-car', text: 'Singapore Cable Car (Sky Pass)', map: 'Singapore Cable Car Mount Faber', price: 30, slot: 'morning' }, // paid
-      { id: 'uss', text: 'Universal Studios Singapore', map: 'Universal Studios Singapore', price: 83, slot: 'morning' },
-      { id: 'oceanarium', text: 'Singapore Oceanarium', map: 'Singapore Oceanarium Sentosa', price: 55, slot: 'afternoon' }, // paid
-      { id: 'luge', text: 'Skyline Luge Singapore', map: 'Skyline Luge Sentosa', price: 33, slot: 'afternoon' }, // paid
-      { id: 'tussauds', text: 'Madame Tussauds Singapore', map: 'Madame Tussauds Singapore', price: 38, slot: 'afternoon' }, // paid
-      { id: 'fort-siloso', text: 'Fort Siloso: WWII coastal fort and museum', map: 'Fort Siloso Sentosa', price: 0, slot: 'morning' },
-      { id: 'palawan', text: 'Palawan Beach and the suspension bridge', map: 'Palawan Beach Sentosa', price: 0, slot: 'afternoon' },
-      { id: 'siloso', text: 'Sunset at Siloso Beach', map: 'Siloso Beach', price: 0, slot: 'evening' },
-    ],
-  },
-  {
-    title: 'Green Singapore',
-    items: [
-      { id: 'botanic', text: 'Singapore Botanic Gardens', map: 'Singapore Botanic Gardens', price: 0, slot: 'morning' },
-      { id: 'orchids', text: 'National Orchid Garden', map: 'National Orchid Garden', price: 15, slot: 'morning' },
-      { id: 'battlebox', text: 'The Battlebox at Fort Canning', map: 'The Battlebox Fort Canning', price: 20, slot: 'afternoon' }, // paid
-      { id: 'fort-canning', text: 'Fort Canning Park and its Tree Tunnel', map: 'Fort Canning Tree Tunnel', price: 0, slot: 'afternoon' },
-      { id: 'river-cruise', text: 'Singapore River cruise from Clarke Quay', map: 'Clarke Quay', price: 28, slot: 'evening' },
-    ],
-  },
-  {
-    title: 'Wildlife day',
-    items: [
-      { id: 'zoo', text: 'Singapore Zoo', map: 'Singapore Zoo', price: 49, slot: 'morning' },
-      { id: 'bird-paradise', text: 'Bird Paradise', map: 'Bird Paradise Mandai', price: 49, slot: 'afternoon' },
-      { id: 'river-wonders', text: 'River Wonders', map: 'River Wonders Mandai', price: 25, slot: 'afternoon' }, // paid
-      { id: 'night-safari', text: 'Night Safari (evening)', map: 'Night Safari Singapore', price: 41, slot: 'evening' }, // paid
-    ],
-  },
-  {
-    title: 'Slow day and goodbye',
-    items: [
-      { id: 'ubin', text: 'Bumboat to Pulau Ubin and cycle around the island', map: 'Pulau Ubin', price: 4, slot: 'morning' },
-      { id: 'haw-par', text: 'Haw Par Villa', map: 'Haw Par Villa', price: 0, slot: 'afternoon' },
-    ],
-  },
+// Every place a visitor can pick. The itinerary is planned from these in the browser:
+//   lat/lng  rough location, used to keep nearby places on the same day
+//   hours    rough time to spend there (travel time is added on top)
+//   evening  true = only makes sense at night (shows, night safari, river cruise)
+//   price    rough adult ticket in SGD for a tourist (0 = free); `// paid` = what Janeth
+//            actually paid per person in Aug 2026 (LKR / 260)
+//   cat      which group it is listed in on the page
+const placeGroups = [
+  { id: 'sights', title: 'Attractions' },
+  { id: 'culture', title: 'Cultural and heritage places' },
+  { id: 'hawker', title: 'Hawker centres' },
 ];
+const places = [
+  // Attractions
+  { id: 'merlion', cat: 'sights', area: 'Marina Bay', text: 'Merlion Park', map: 'Merlion Park Singapore', price: 0, hours: 0.5, lat: 1.2868, lng: 103.8545 },
+  { id: 'mbs', cat: 'sights', area: 'Marina Bay', text: 'Marina Bay Sands SkyPark Observation Deck', map: 'Marina Bay Sands SkyPark Observation Deck', price: 38, hours: 1, lat: 1.2834, lng: 103.8607 }, // paid
+  { id: 'domes', cat: 'sights', area: 'Marina Bay', text: 'Gardens by the Bay: Flower Dome and Cloud Forest', map: 'Gardens by the Bay Flower Dome', price: 24, hours: 2.5, lat: 1.284, lng: 103.864 }, // paid
+  { id: 'artscience', cat: 'sights', area: 'Marina Bay', text: 'ArtScience Museum', map: 'ArtScience Museum Singapore', price: 19, hours: 2, lat: 1.2863, lng: 103.8593 }, // paid
+  { id: 'flyer', cat: 'sights', area: 'Marina Bay', text: 'Singapore Flyer', map: 'Singapore Flyer', price: 40, hours: 1, lat: 1.2893, lng: 103.8631 }, // paid
+  { id: 'rhapsody', cat: 'sights', area: 'Marina Bay', text: 'Supertree Grove and the Garden Rhapsody light show', map: 'Supertree Grove', price: 0, hours: 1, evening: true, lat: 1.2816, lng: 103.8636 },
+  { id: 'spectra', cat: 'sights', area: 'Marina Bay', text: 'Spectra light and water show', map: 'Spectra Marina Bay Sands', price: 0, hours: 0.5, evening: true, lat: 1.283, lng: 103.859 },
+  { id: 'river-cruise', cat: 'sights', area: 'Clarke Quay', text: 'Singapore River cruise from Clarke Quay', map: 'Clarke Quay', price: 28, hours: 1, evening: true, lat: 1.2906, lng: 103.8465 },
+  { id: 'cable-car', cat: 'sights', area: 'Sentosa', text: 'Singapore Cable Car (Sky Pass)', map: 'Singapore Cable Car Mount Faber', price: 30, hours: 1, lat: 1.2716, lng: 103.819 }, // paid
+  { id: 'uss', cat: 'sights', area: 'Sentosa', text: 'Universal Studios Singapore', map: 'Universal Studios Singapore', price: 83, hours: 7, lat: 1.254, lng: 103.8238 },
+  { id: 'oceanarium', cat: 'sights', area: 'Sentosa', text: 'Singapore Oceanarium', map: 'Singapore Oceanarium Sentosa', price: 55, hours: 2.5, lat: 1.2581, lng: 103.82 }, // paid
+  { id: 'luge', cat: 'sights', area: 'Sentosa', text: 'Skyline Luge Singapore', map: 'Skyline Luge Sentosa', price: 33, hours: 1.5, lat: 1.2526, lng: 103.8178 }, // paid
+  { id: 'tussauds', cat: 'sights', area: 'Sentosa', text: 'Madame Tussauds Singapore', map: 'Madame Tussauds Singapore', price: 38, hours: 1.5, lat: 1.2546, lng: 103.8186 }, // paid
+  { id: 'palawan', cat: 'sights', area: 'Sentosa', text: 'Palawan Beach and the suspension bridge', map: 'Palawan Beach Sentosa', price: 0, hours: 1.5, lat: 1.248, lng: 103.823 },
+  { id: 'siloso', cat: 'sights', area: 'Sentosa', text: 'Sunset at Siloso Beach', map: 'Siloso Beach', price: 0, hours: 1, evening: true, lat: 1.2554, lng: 103.8128 },
+  { id: 'botanic', cat: 'sights', area: 'Botanic Gardens', text: 'Singapore Botanic Gardens', map: 'Singapore Botanic Gardens', price: 0, hours: 2, lat: 1.3138, lng: 103.8159 },
+  { id: 'orchids', cat: 'sights', area: 'Botanic Gardens', text: 'National Orchid Garden', map: 'National Orchid Garden', price: 15, hours: 1, lat: 1.3114, lng: 103.8146 },
+  { id: 'fort-canning', cat: 'sights', area: 'Fort Canning', text: 'Fort Canning Park and its Tree Tunnel', map: 'Fort Canning Tree Tunnel', price: 0, hours: 1, lat: 1.2953, lng: 103.846 },
+  { id: 'zoo', cat: 'sights', area: 'Mandai', text: 'Singapore Zoo', map: 'Singapore Zoo', price: 49, hours: 3.5, lat: 1.4043, lng: 103.793 },
+  { id: 'bird-paradise', cat: 'sights', area: 'Mandai', text: 'Bird Paradise', map: 'Bird Paradise Mandai', price: 49, hours: 3, lat: 1.4062, lng: 103.788 },
+  { id: 'river-wonders', cat: 'sights', area: 'Mandai', text: 'River Wonders', map: 'River Wonders Mandai', price: 25, hours: 2, lat: 1.404, lng: 103.79 }, // paid
+  { id: 'night-safari', cat: 'sights', area: 'Mandai', text: 'Night Safari', map: 'Night Safari Singapore', price: 41, hours: 3, evening: true, lat: 1.4022, lng: 103.788 }, // paid
+  { id: 'ubin', cat: 'sights', area: 'Pulau Ubin', text: 'Bumboat to Pulau Ubin and cycle around the island', map: 'Pulau Ubin', price: 4, hours: 4, lat: 1.392, lng: 103.991 },
+  // Cultural and heritage places
+  { id: 'chinatown', cat: 'culture', area: 'Chinatown', text: 'Chinatown and the Buddha Tooth Relic Temple', map: 'Buddha Tooth Relic Temple', price: 0, hours: 1.5, lat: 1.2815, lng: 103.8443 },
+  { id: 'sri-mariamman', cat: 'culture', area: 'Chinatown', text: 'Sri Mariamman Temple, the oldest Hindu temple in Singapore', map: 'Sri Mariamman Temple Singapore', price: 0, hours: 0.5, lat: 1.2827, lng: 103.8452 },
+  { id: 'thian-hock-keng', cat: 'culture', area: 'Chinatown', text: 'Thian Hock Keng Temple', map: 'Thian Hock Keng Temple', price: 0, hours: 0.5, lat: 1.2808, lng: 103.8476 },
+  { id: 'little-india', cat: 'culture', area: 'Little India', text: 'Little India and Sri Veeramakaliamman Temple', map: 'Sri Veeramakaliamman Temple', price: 0, hours: 1.5, lat: 1.3074, lng: 103.852 },
+  { id: 'kampong-glam', cat: 'culture', area: 'Kampong Glam', text: 'Kampong Glam: Sultan Mosque and Haji Lane', map: 'Haji Lane Singapore', price: 0, hours: 1.5, lat: 1.3006, lng: 103.859 },
+  { id: 'battlebox', cat: 'culture', area: 'Fort Canning', text: 'The Battlebox at Fort Canning (WWII bunker)', map: 'The Battlebox Fort Canning', price: 20, hours: 1, lat: 1.2937, lng: 103.8467 }, // paid
+  { id: 'fort-siloso', cat: 'culture', area: 'Sentosa', text: 'Fort Siloso: WWII coastal fort and museum', map: 'Fort Siloso Sentosa', price: 0, hours: 1.5, lat: 1.2601, lng: 103.8106 },
+  { id: 'haw-par', cat: 'culture', area: 'West', text: 'Haw Par Villa', map: 'Haw Par Villa', price: 0, hours: 1.5, lat: 1.283, lng: 103.782 },
+  // Hawker centres
+  { id: 'maxwell', cat: 'hawker', area: 'Chinatown', text: 'Maxwell Food Centre', map: 'Maxwell Food Centre', price: 0, hours: 1, lat: 1.2803, lng: 103.8448 },
+  { id: 'lau-pa-sat', cat: 'hawker', area: 'Downtown', text: 'Lau Pa Sat (Satay Street at night)', map: 'Lau Pa Sat', price: 0, hours: 1.5, evening: true, lat: 1.2806, lng: 103.8504 },
+];
+const fmtHours = (h: number) => (h < 1 ? `${h * 60} min` : `${h} h`);
 
 // Things to see at Changi Airport, saved for the day you fly home.
 // public: Jewel is open to everyone; the rest are past immigration (boarding pass needed).
@@ -237,7 +221,7 @@ const bookingSites = [
   { name: 'Hostelworld', note: 'Budget hostels', href: 'https://www.hostelworld.com/' },
 ];
 
-// nightly: a rough price in SGD for a standard double room in that area. Picking an
+// nightly: a rough price in SGD per night for a standard double room in that area. Picking an
 // area fills it into the hotel price; the visitor can still type their own.
 const areas = [
   { id: 'little-india', name: 'Little India', price: '$', nightly: 120, note: 'Budget-friendly and lively', map: 'Little India Singapore' },
@@ -248,6 +232,15 @@ const areas = [
   { id: 'marina-bay', name: 'Marina Bay', price: '$$$', nightly: 400, note: 'Skyline views, next to Gardens by the Bay', map: 'Marina Bay Singapore' },
 ];
 const defaultHotel = 150;
+const defaultPeople = 2;
+// Hotel prices are per room. People share rooms, so the planner works out how many rooms are needed.
+const roomTypes = [
+  { id: '1', name: 'Single', note: '1 person a room' },
+  { id: '2', name: 'Double or twin', note: '2 people a room' },
+  { id: '3', name: 'Triple', note: '3 people a room' },
+  { id: '4', name: 'Family', note: '4 people a room' },
+];
+const defaultRoom = '2';
 
 // Rough food cost per person per day in SGD. Picking a style fills the daily price.
 const foodStyles = [
@@ -265,14 +258,14 @@ const transportStyles = [
 ];
 const defaultTransport = 25; // same: about LKR 40,000 per person over 6 days
 
-// day: which day above the shop fits into (same area), so the itinerary can slot it in.
+// lat/lng/hours work like places: the itinerary puts each shop on a nearby day.
 const shopping = [
-  { id: 'shoppes', name: 'The Shoppes at Marina Bay Sands', note: 'Luxury brands under one roof', map: 'The Shoppes at Marina Bay Sands', day: 1, slot: 'afternoon' },
-  { id: 'chinatown-market', name: 'Chinatown Street Market', note: 'Souvenirs, magnets and snacks', map: 'Chinatown Street Market', day: 2, slot: 'morning' },
-  { id: 'bugis-street', name: 'Bugis Street', note: 'Cheap clothes and souvenirs', map: 'Bugis Street', day: 2, slot: 'afternoon' },
-  { id: 'mustafa', name: 'Mustafa Centre', note: 'Open late: electronics, gold, groceries, everything', map: 'Mustafa Centre', day: 2, slot: 'evening' },
-  { id: 'vivocity', name: 'VivoCity', note: 'Big mall next to the Sentosa crossing', map: 'VivoCity', day: 3, slot: 'evening' },
-  { id: 'orchard-malls', name: 'Orchard Road: ION Orchard and Takashimaya', note: 'Big brands and department stores', map: 'ION Orchard', day: 4, slot: 'afternoon' },
+  { id: 'shoppes', name: 'The Shoppes at Marina Bay Sands', note: 'Luxury brands under one roof', map: 'The Shoppes at Marina Bay Sands', hours: 1.5, lat: 1.284, lng: 103.859 },
+  { id: 'chinatown-market', name: 'Chinatown Street Market', note: 'Souvenirs, magnets and snacks', map: 'Chinatown Street Market', hours: 1, lat: 1.2833, lng: 103.844 },
+  { id: 'bugis-street', name: 'Bugis Street', note: 'Cheap clothes and souvenirs', map: 'Bugis Street', hours: 1.5, lat: 1.3006, lng: 103.8551 },
+  { id: 'mustafa', name: 'Mustafa Centre', note: 'Open late: electronics, gold, groceries, everything', map: 'Mustafa Centre', hours: 1.5, lat: 1.3099, lng: 103.8556 },
+  { id: 'vivocity', name: 'VivoCity', note: 'Big mall next to the Sentosa crossing', map: 'VivoCity', hours: 1.5, lat: 1.2644, lng: 103.8222 },
+  { id: 'orchard-malls', name: 'Orchard Road: ION Orchard and Takashimaya', note: 'Big brands and department stores', map: 'ION Orchard', hours: 2.5, lat: 1.304, lng: 103.8318 },
 ];
 
 const food = [
@@ -318,22 +311,45 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
       class="mx-auto mb-8 flex max-w-2xl scroll-mt-28 flex-col items-center gap-3 rounded-2xl bg-gray-50 px-6 py-4 text-center sm:flex-row sm:justify-between sm:text-left"
     >
       <p class="text-sm text-gray-600">
-        Prices are in Singapore dollars (SGD). Flights are in Sri Lankan rupees (LKR).
+        Set how many of you are travelling. Rough prices are shown in Singapore dollars (SGD). Type your own costs in SGD or Sri Lankan rupees (LKR): pick the currency next to each box. The exchange rate is updated daily, and you can change it.
       </p>
-      <label class="flex flex-shrink-0 items-center gap-2 text-sm font-semibold text-gray-900">
+      <div class="flex flex-shrink-0 flex-col items-center gap-2 sm:items-end">
+      <label class="flex items-center gap-2 text-sm font-semibold text-gray-900">
+        Travellers
+        <input
+          type="number"
+          min="1"
+          max="30"
+          step="1"
+          inputmode="numeric"
+          value={defaultPeople}
+          data-people
+          aria-label="Number of travellers"
+          class="w-16 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+        />
+      </label>
+      <label class="flex items-center gap-2 text-sm font-semibold text-gray-900">
         1 SGD =
         <input
           type="number"
           min="1"
-          step="1"
+          step="any"
           inputmode="decimal"
           value={defaultRate}
           data-rate
           aria-label="Exchange rate: LKR for 1 SGD"
-          class="w-20 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+          class="w-24 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
         />
         LKR
       </label>
+      <!-- Filled in by the script: where the rate came from, and a way back to the live rate -->
+      <p class="text-xs text-gray-500" aria-live="polite">
+        <span data-rate-status>Rough rate. Type your own if you like.</span>
+        <button type="button" data-rate-live hidden class="ml-1 text-periwinkle underline underline-offset-2 hover:text-gray-900">
+          Use today's rate
+        </button>
+      </p>
+      </div>
     </div>
 
     <!-- Section links -->
@@ -358,55 +374,63 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
           <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 1</p>
           <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Places to visit</h2>
           <p class="mb-8 leading-relaxed text-gray-500">
-            Tick the places you want to see. Your budget, days and nights update as you go. Tap a
-            name to open it in Google Maps.
+            Tick everything you want to see. You don't need to plan the days: your itinerary is built
+            for you from what is close together and how long each place takes. Tap a name to open it
+            in Google Maps.
           </p>
-          <div class="grid gap-6 md:grid-cols-2">
-            {
-              days.map((day, i) => (
-                <div data-day-card={i + 1} class="rounded-2xl border border-gray-200 p-5 sm:p-6">
-                  <p class="mb-1 text-sm font-semibold uppercase tracking-wide text-periwinkle">
-                    Day {i + 1}
-                  </p>
-                  <h3 class="mb-4 text-2xl font-bold text-gray-900">{day.title}</h3>
-                  <ul class="space-y-3">
-                    {day.items.map((item) => (
-                      <li class="flex items-start gap-3">
+          {
+            placeGroups.map((g) => (
+              <div class="mb-10">
+                <h3 class="mb-4 text-xl font-bold text-gray-900">{g.title}</h3>
+                <ul class="grid gap-3 md:grid-cols-2">
+                  {places
+                    .filter((pl) => pl.cat === g.id)
+                    .map((pl) => (
+                      <li class="flex items-start gap-3 rounded-2xl border border-gray-200 p-4 transition-colors hover:border-periwinkle has-[:checked]:border-periwinkle has-[:checked]:bg-periwinkle/5">
                         <input
                           type="checkbox"
-                          data-key={`place:${item.id}`}
-                          data-price={item.price}
-                          data-day={i + 1}
-                          data-slot={item.slot}
-                          data-name={item.text}
+                          data-key={`place:${pl.id}`}
+                          data-price={pl.price}
+                          data-stop
+                          data-lat={pl.lat}
+                          data-lng={pl.lng}
+                          data-hours={pl.hours}
+                          data-evening={pl.evening ? 'true' : undefined}
+                          data-area={pl.area}
+                          data-name={pl.text}
                           class={checkClass}
-                          aria-label={`Visit ${item.text}`}
+                          aria-label={`Visit ${pl.text}`}
                         />
-                        <span class="flex min-w-0 flex-1 items-start justify-between gap-3">
-                          <a
-                            href={mapsUrl(item.map)}
-                            target="_blank"
-                            rel="noopener"
-                            class="min-w-0 break-words leading-relaxed text-gray-600 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-periwinkle hover:decoration-periwinkle"
-                          >
-                            {item.text}
-                          </a>
-                          <span
-                            class:list={[
-                              'mt-0.5 flex-shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold',
-                              item.price ? 'bg-periwinkle/15 text-gray-900' : 'bg-gray-100 text-gray-500',
-                            ]}
-                          >
-                            {item.price ? `~SGD ${item.price}` : 'Free'}
+                        <span class="min-w-0 flex-1">
+                          <span class="flex items-start justify-between gap-3">
+                            <a
+                              href={mapsUrl(pl.map)}
+                              target="_blank"
+                              rel="noopener"
+                              class="min-w-0 break-words font-semibold leading-snug text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-periwinkle hover:decoration-periwinkle"
+                            >
+                              {pl.text}
+                            </a>
+                            <span
+                              class:list={[
+                                'mt-0.5 flex-shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                                pl.price ? 'bg-periwinkle/15 text-gray-900' : 'bg-gray-100 text-gray-500',
+                              ]}
+                            >
+                              {pl.price ? `~SGD ${pl.price}` : 'Free'}
+                            </span>
+                          </span>
+                          <span class="mt-1 block text-sm text-gray-500">
+                            {pl.area} · ~{fmtHours(pl.hours)}
+                            {pl.evening && ' · evening'}
                           </span>
                         </span>
                       </li>
                     ))}
-                  </ul>
-                </div>
-              ))
-            }
-          </div>
+                </ul>
+              </div>
+            ))
+          }
           <!-- At Changi Airport: picked spots go on the last day of the itinerary -->
           <div class="mt-6 rounded-2xl border border-gray-200 p-5 sm:p-6">
             <p class="mb-1 text-sm font-semibold uppercase tracking-wide text-periwinkle">Your last day</p>
@@ -471,7 +495,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
           <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Where to stay</h2>
           <p class="mb-8 leading-relaxed text-gray-500">
             Pick an area to see a rough hotel price, then adjust it to match what you find. Tip: stay
-            within a short walk of an MRT station.
+            within a short walk of an MRT station or bus stop.
           </p>
 
           <ul class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Area to stay">
@@ -488,7 +512,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
                     </span>
                     <span class="mb-3 text-sm text-gray-500">{a.note}</span>
                     <span class="mt-auto flex items-center justify-between gap-3 text-sm">
-                      <span class="font-semibold text-gray-900">~SGD {a.nightly} / night</span>
+                      <span class="font-semibold text-gray-900">~SGD {a.nightly} / room / night</span>
                       <a
                         href={mapsUrl(a.map)}
                         target="_blank"
@@ -504,11 +528,34 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             }
           </ul>
 
+          <!-- Room type: how many people share a room, so the planner can count rooms -->
+          <h3 class="mb-3 text-xl font-bold text-gray-900">Room type</h3>
+          <ul class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4" role="radiogroup" aria-label="Room type">
+            {
+              roomTypes.map((r) => (
+                <li>
+                  <label class="flex h-full cursor-pointer flex-col rounded-2xl border border-gray-200 px-4 py-3 transition-colors hover:border-periwinkle has-[:checked]:border-periwinkle has-[:checked]:bg-periwinkle/10">
+                    <input type="radio" name="room" value={r.id} data-room data-label={r.name} checked={r.id === defaultRoom} class="sr-only" />
+                    <span class="font-semibold text-gray-900">{r.name}</span>
+                    <span class="text-sm text-gray-500">{r.note}</span>
+                  </label>
+                </li>
+              ))
+            }
+          </ul>
+
           <!-- Rough hotel cost: adjustable, feeds the budget -->
           <div class="mb-10 flex flex-col gap-4 rounded-2xl bg-gray-50 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <label class="flex items-center gap-3">
-              <span class="font-semibold text-gray-900">Hotel per night</span>
-              <span class="text-sm text-gray-400">SGD</span>
+            <label class="flex flex-wrap items-center gap-3">
+              <span class="font-semibold text-gray-900">Hotel per room, per night</span>
+              <select
+                data-currency="hotel"
+                aria-label="Hotel price currency"
+                class="rounded-lg border border-gray-200 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+              >
+                <option value="SGD" selected>SGD</option>
+                <option value="LKR">LKR</option>
+              </select>
               <input
                 type="number"
                 min="0"
@@ -517,12 +564,13 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
                 value={defaultHotel}
                 data-cost="hotel"
                 data-per="night"
-                aria-label="Hotel per night, SGD"
-                class="w-24 rounded-lg border border-gray-200 bg-white px-3 py-2 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+                aria-label="Hotel per room, per night"
+                class="w-28 rounded-lg border border-gray-200 bg-white px-3 py-2 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
               />
             </label>
             <p class="text-gray-600">
-              × <span data-out="nights">0</span> <span data-out="nights-word">nights</span> =
+              × <span data-out="rooms">1</span> <span data-out="rooms-word">room</span> ×
+              <span data-out="nights">0</span> <span data-out="nights-word">nights</span> =
               <span class="text-xl font-bold text-gray-900">SGD <span data-out="sum-hotel">0</span></span>
             </p>
           </div>
@@ -573,10 +621,17 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
           </ul>
 
           <!-- Rough food cost: adjustable, feeds the budget -->
-          <div class="mb-10 flex flex-col gap-4 rounded-2xl bg-gray-50 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <label class="flex items-center gap-3">
-              <span class="font-semibold text-gray-900">Food per day</span>
-              <span class="text-sm text-gray-400">SGD</span>
+          <div class="flex flex-col gap-4 rounded-2xl bg-gray-50 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <label class="flex flex-wrap items-center gap-3">
+              <span class="font-semibold text-gray-900">Food per person, per day</span>
+              <select
+                data-currency="food"
+                aria-label="Food per day currency"
+                class="rounded-lg border border-gray-200 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+              >
+                <option value="SGD" selected>SGD</option>
+                <option value="LKR">LKR</option>
+              </select>
               <input
                 type="number"
                 min="0"
@@ -585,32 +640,17 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
                 value={defaultFood}
                 data-cost="food"
                 data-per="day"
-                aria-label="Food per day, SGD"
-                class="w-24 rounded-lg border border-gray-200 bg-white px-3 py-2 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+                aria-label="Food per day"
+                class="w-28 rounded-lg border border-gray-200 bg-white px-3 py-2 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
               />
             </label>
             <p class="text-gray-600">
-              × <span data-out="days">0</span> <span data-out="days-word">days</span> =
+              × <span data-out="days">0</span> <span data-out="days-word">days</span> ×
+              <span data-out="people">1</span> <span data-out="people-word">people</span> =
               <span class="text-xl font-bold text-gray-900">SGD <span data-out="sum-food">0</span></span>
             </p>
           </div>
 
-          <h3 class="mb-2 text-xl font-bold text-gray-900">Dishes to try</h3>
-          <p class="mb-4 text-sm text-gray-500">
-            Best value at hawker centres: Maxwell, Lau Pa Sat, Newton and Old Airport Road.
-          </p>
-          <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {
-              food.map((f) => (
-                <li>
-                  <label class="flex h-full cursor-pointer items-center gap-3 rounded-2xl border border-gray-200 px-5 py-4 transition-colors hover:border-periwinkle has-[:checked]:bg-gray-50">
-                    <input type="checkbox" data-key={`food:${f.id}`} class={checkClass} />
-                    <span class="font-semibold text-gray-900">{f.text}</span>
-                  </label>
-                </li>
-              ))
-            }
-          </ul>
         </section>
 
         <!-- 4. Transport -->
@@ -639,9 +679,16 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
 
           <!-- Rough transport cost: adjustable, feeds the budget -->
           <div class="mb-6 flex flex-col gap-4 rounded-2xl bg-gray-50 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <label class="flex items-center gap-3">
-              <span class="font-semibold text-gray-900">Transport per day</span>
-              <span class="text-sm text-gray-400">SGD</span>
+            <label class="flex flex-wrap items-center gap-3">
+              <span class="font-semibold text-gray-900">Transport per person, per day</span>
+              <select
+                data-currency="transport"
+                aria-label="Transport per day currency"
+                class="rounded-lg border border-gray-200 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+              >
+                <option value="SGD" selected>SGD</option>
+                <option value="LKR">LKR</option>
+              </select>
               <input
                 type="number"
                 min="0"
@@ -650,12 +697,13 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
                 value={defaultTransport}
                 data-cost="transport"
                 data-per="day"
-                aria-label="Transport per day, SGD"
-                class="w-24 rounded-lg border border-gray-200 bg-white px-3 py-2 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+                aria-label="Transport per day"
+                class="w-28 rounded-lg border border-gray-200 bg-white px-3 py-2 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
               />
             </label>
             <p class="text-gray-600">
-              × <span data-out="days">0</span> <span data-out="days-word">days</span> =
+              × <span data-out="days">0</span> <span data-out="days-word">days</span> ×
+              <span data-out="people">1</span> <span data-out="people-word">people</span> =
               <span class="text-xl font-bold text-gray-900">SGD <span data-out="sum-transport">0</span></span>
             </p>
           </div>
@@ -665,65 +713,9 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
           </p>
         </section>
 
-        <!-- 5. Shopping -->
-        <section id="shopping" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 5</p>
-          <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Shopping</h2>
-          <p class="mb-8 leading-relaxed text-gray-500">
-            Tick the places you want to shop. They are added to your itinerary on the day you are
-            nearby.
-          </p>
-          <ul class="mb-6 grid gap-3 sm:grid-cols-2">
-            {
-              shopping.map((sh) => (
-                <li class="flex items-start gap-3 rounded-2xl border border-gray-200 p-5 transition-colors hover:border-periwinkle has-[:checked]:bg-gray-50">
-                  <input
-                    type="checkbox"
-                    data-key={`shop:${sh.id}`}
-                    data-day={sh.day}
-                    data-slot={sh.slot}
-                    data-name={`Shopping: ${sh.name}`}
-                    class={checkClass}
-                    aria-label={`Shop at ${sh.name}`}
-                  />
-                  <span class="min-w-0">
-                    <a
-                      href={mapsUrl(sh.map)}
-                      target="_blank"
-                      rel="noopener"
-                      class="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:text-periwinkle hover:decoration-periwinkle"
-                    >
-                      {sh.name}
-                    </a>
-                    <span class="mt-1 block text-sm text-gray-500">{sh.note}</span>
-                  </span>
-                </li>
-              ))
-            }
-          </ul>
-          <div class="flex flex-col gap-4 rounded-2xl bg-gray-50 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <label class="flex items-center gap-3">
-              <span class="font-semibold text-gray-900">Shopping budget</span>
-              <span class="text-sm text-gray-400">SGD</span>
-              <input
-                type="number"
-                min="0"
-                step="10"
-                inputmode="decimal"
-                value={defaultShopping}
-                data-cost="shopping"
-                data-per="trip"
-                aria-label="Shopping budget for the whole trip, SGD"
-                class="w-24 rounded-lg border border-gray-200 bg-white px-3 py-2 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
-              />
-            </label>
-            <p class="text-sm text-gray-500">For the whole trip</p>
-          </div>
-        </section>
-
-        <!-- 6. Flights -->
+        <!-- 5. Flights -->
         <section id="flights" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 6</p>
+          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 5</p>
           <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Flights from Colombo</h2>
           <p class="mb-8 leading-relaxed text-gray-500">
             Pick an airline to add a rough return fare to your budget, then adjust it to the price you
@@ -735,7 +727,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
               airlines.map((a) => (
                 <li>
                   <label class="flex h-full cursor-pointer flex-col rounded-2xl border border-gray-200 p-5 transition-colors hover:border-periwinkle has-[:checked]:border-periwinkle has-[:checked]:bg-periwinkle/10">
-                    <input type="radio" name="airline" value={a.id} data-fill="flight" data-value={a.fare} data-label={a.name} class="sr-only" />
+                    <input type="radio" name="airline" value={a.id} data-fill="flight" data-value={a.fare} data-value-currency="LKR" data-label={a.name} class="sr-only" />
                     <span class="mb-1 flex items-center justify-between gap-3">
                       <span class="font-semibold text-gray-900">{a.name}</span>
                       <span
@@ -757,9 +749,16 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
 
           <!-- Rough flight cost: adjustable, feeds the budget (in LKR) -->
           <div class="flex flex-col gap-4 rounded-2xl bg-gray-50 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <label class="flex items-center gap-3">
-              <span class="font-semibold text-gray-900">Return flight</span>
-              <span class="text-sm text-gray-400">LKR</span>
+            <label class="flex flex-wrap items-center gap-3">
+              <span class="font-semibold text-gray-900">Return flight per person</span>
+              <select
+                data-currency="flight"
+                aria-label="Return flight currency"
+                class="rounded-lg border border-gray-200 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+              >
+                <option value="SGD">SGD</option>
+                <option value="LKR" selected>LKR</option>
+              </select>
               <input
                 type="number"
                 min="0"
@@ -768,22 +767,24 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
                 value="0"
                 data-cost="flight"
                 data-per="flight"
-                aria-label="Return flight, LKR"
+                aria-label="Return flight"
                 class="w-32 rounded-lg border border-gray-200 bg-white px-3 py-2 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
               />
             </label>
             <p class="text-gray-600">
-              ≈ <span class="text-xl font-bold text-gray-900">SGD <span data-out="sum-flight">0</span></span>
+              × <span data-out="people">1</span> <span data-out="people-word">people</span> ≈
+              <span class="text-xl font-bold text-gray-900">SGD <span data-out="sum-flight">0</span></span>
             </p>
           </div>
         </section>
 
-        <!-- 7. Itinerary (generated in the browser from the picks above) -->
+        <!-- 6. Itinerary (generated in the browser from the picks above) -->
         <section id="itinerary" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 7</p>
+          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 6</p>
           <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">My itinerary</h2>
           <p class="mb-8 leading-relaxed text-gray-500">
-            Built automatically from what you picked. Change your picks and it updates.
+            Built automatically from your picks: nearby places share a day, long visits get their own,
+            and evening shows go at night. Times are rough and include travel.
           </p>
           <p data-itinerary-empty class="rounded-2xl bg-gray-50 p-6 text-center text-gray-500">
             Tick some places to visit in Step 1 and your day-by-day plan appears here.
@@ -791,9 +792,9 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
           <ol data-itinerary class="space-y-4"></ol>
         </section>
 
-        <!-- 8. Before you go -->
+        <!-- 7. Before you go -->
         <section id="before" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 8</p>
+          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 7</p>
           <h2 class="mb-8 text-3xl font-bold text-gray-900 md:text-4xl">Before you go</h2>
           <ul class="grid gap-4 md:grid-cols-2">
             {
@@ -814,45 +815,9 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
           </ul>
         </section>
 
-        <!-- 9. Apps -->
-        <section id="apps" class="mb-20 scroll-mt-28">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 9</p>
-          <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Apps to download</h2>
-          <p class="mb-8 leading-relaxed text-gray-500">Install these before you fly. Tick them off as you go.</p>
-          <ul class="grid gap-4 md:grid-cols-2">
-            {
-              apps.map((a) => (
-                <li>
-                  <label class="flex h-full cursor-pointer items-start gap-4 rounded-2xl border border-gray-200 p-5 transition-colors hover:border-periwinkle has-[:checked]:bg-gray-50">
-                    <input type="checkbox" data-key={`app:${a.name.toLowerCase().replace(/\s+/g, '-')}`} class={checkClass} />
-                    <span class="min-w-0">
-                      <span class="mb-1 flex flex-wrap items-center gap-2">
-                        <a
-                          href={a.href}
-                          target="_blank"
-                          rel="noopener"
-                          class="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:text-periwinkle hover:decoration-periwinkle"
-                        >
-                          {a.name}
-                        </a>
-                        {a.must && (
-                          <span class="rounded-full bg-periwinkle px-2.5 py-0.5 text-xs font-semibold text-white">
-                            Must have
-                          </span>
-                        )}
-                      </span>
-                      <span class="block text-sm leading-relaxed text-gray-500">{a.note}</span>
-                    </span>
-                  </label>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-
-        <!-- 10. Tips -->
+        <!-- 8. Tips -->
         <section id="tips" class="mb-20 scroll-mt-28 lg:mb-0">
-          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 10</p>
+          <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Step 8</p>
           <h2 class="mb-8 text-3xl font-bold text-gray-900 md:text-4xl">Tips</h2>
           <ul class="grid gap-4 md:grid-cols-2">
             {
@@ -864,6 +829,48 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
               ))
             }
           </ul>
+
+          <h3 class="mb-2 mt-10 text-xl font-bold text-gray-900">Apps to download</h3>
+          <p class="mb-4 text-sm text-gray-500">Install these before you fly.</p>
+          <ul class="grid gap-3 md:grid-cols-2">
+            {
+              apps.map((a) => (
+                <li class="rounded-2xl border border-gray-200 p-5">
+                  <span class="mb-1 flex flex-wrap items-center gap-2">
+                    <a
+                      href={a.href}
+                      target="_blank"
+                      rel="noopener"
+                      class="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:text-periwinkle hover:decoration-periwinkle"
+                    >
+                      {a.name}
+                    </a>
+                    {a.must && (
+                      <span class="rounded-full bg-periwinkle px-2.5 py-0.5 text-xs font-semibold text-white">Must have</span>
+                    )}
+                  </span>
+                  <span class="block text-sm leading-relaxed text-gray-500">{a.note}</span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <h3 class="mb-2 mt-10 text-xl font-bold text-gray-900">Dishes to try</h3>
+          <p class="mb-4 text-sm text-gray-500">
+            Best value at hawker centres: Maxwell, Lau Pa Sat, Newton and Old Airport Road.
+          </p>
+          <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {
+              food.map((f) => (
+                <li>
+                  <label class="flex h-full cursor-pointer items-center gap-3 rounded-2xl border border-gray-200 px-5 py-4 transition-colors hover:border-periwinkle has-[:checked]:bg-gray-50">
+                    <input type="checkbox" data-key={`food:${f.id}`} class={checkClass} />
+                    <span class="font-semibold text-gray-900">{f.text}</span>
+                  </label>
+                </li>
+              ))
+            }
+          </ul>
         </section>
       </div>
 
@@ -871,7 +878,10 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
       <aside id="budget" class="mb-20 scroll-mt-28 lg:sticky lg:top-24 lg:mb-0">
         <div class="rounded-2xl border border-gray-200 p-5">
           <h2 class="mb-1 text-xl font-bold text-gray-900">Rough budget</h2>
-          <p class="mb-4 text-sm text-gray-500">Per person, rough prices.</p>
+          <p class="mb-4 text-sm text-gray-500">
+            For <span data-out="people">1</span> <span data-out="people-word">people</span>, rough prices.
+            <a href="#currency" class="text-periwinkle underline underline-offset-2">Change</a>
+          </p>
 
           <div class="mb-4 rounded-xl bg-gray-950 p-5 text-center text-white">
             <p class="mb-1 text-sm text-gray-300">
@@ -879,6 +889,9 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             </p>
             <p class="text-3xl font-bold">SGD <span data-out="total">0</span></p>
             <p class="text-periwinkle">≈ LKR <span data-out="lkr">0</span></p>
+            <p class="mt-2 border-t border-white/15 pt-2 text-sm text-gray-300">
+              SGD <span data-out="per-person">0</span> per person
+            </p>
           </div>
           <p data-empty class="mb-4 rounded-xl bg-gray-50 p-3 text-center text-sm text-gray-500">
             Tick places to visit to build your budget.
@@ -898,7 +911,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             <div class="flex justify-between gap-3">
               <dt class="text-gray-600">
                 <a href="#stay" class="underline decoration-gray-300 underline-offset-4 hover:text-periwinkle">Hotel</a>
-                <span class="text-gray-400"> × <span data-out="count-hotel">0</span></span>
+                <span class="text-gray-400"> · <span data-out="rooms">1</span> <span data-out="rooms-word">room</span> × <span data-out="count-hotel">0</span></span>
               </dt>
               <dd class="font-semibold text-gray-900">SGD <span data-out="sum-hotel">0</span></dd>
             </div>
@@ -932,8 +945,76 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
       </aside>
     </div>
 
+    <!-- Shopping (optional, outside the numbered steps; picks still feed the itinerary) -->
+    <section id="shopping" class="mb-16 mt-0 scroll-mt-28 lg:mt-20">
+      <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Extra</p>
+      <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Shopping</h2>
+      <p class="mb-8 leading-relaxed text-gray-500">
+        Tick the places you want to shop. They are added to your itinerary on a day you are
+        nearby.
+      </p>
+      <ul class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          shopping.map((sh) => (
+            <li class="flex items-start gap-3 rounded-2xl border border-gray-200 p-5 transition-colors hover:border-periwinkle has-[:checked]:bg-gray-50">
+              <input
+                type="checkbox"
+                data-key={`shop:${sh.id}`}
+                data-stop
+                data-lat={sh.lat}
+                data-lng={sh.lng}
+                data-hours={sh.hours}
+                data-name={`Shopping: ${sh.name}`}
+                class={checkClass}
+                aria-label={`Shop at ${sh.name}`}
+              />
+              <span class="min-w-0">
+                <a
+                  href={mapsUrl(sh.map)}
+                  target="_blank"
+                  rel="noopener"
+                  class="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:text-periwinkle hover:decoration-periwinkle"
+                >
+                  {sh.name}
+                </a>
+                <span class="mt-1 block text-sm text-gray-500">{sh.note}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="flex flex-col gap-4 rounded-2xl bg-gray-50 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <label class="flex flex-wrap items-center gap-3">
+          <span class="font-semibold text-gray-900">Shopping per person</span>
+          <select
+            data-currency="shopping"
+            aria-label="Shopping budget currency"
+            class="rounded-lg border border-gray-200 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+          >
+            <option value="SGD" selected>SGD</option>
+            <option value="LKR">LKR</option>
+          </select>
+          <input
+            type="number"
+            min="0"
+            step="10"
+            inputmode="decimal"
+            value={defaultShopping}
+            data-cost="shopping"
+            data-per="trip"
+            aria-label="Shopping budget for the whole trip"
+            class="w-28 rounded-lg border border-gray-200 bg-white px-3 py-2 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+          />
+        </label>
+        <p class="text-gray-600">
+          × <span data-out="people">1</span> <span data-out="people-word">people</span> =
+          <span class="text-xl font-bold text-gray-900">SGD <span data-out="sum-shopping">0</span></span>
+        </p>
+      </div>
+    </section>
+
     <!-- Learn about Singapore (optional reading) -->
-    <section id="learn" class="mb-16 mt-0 scroll-mt-28 lg:mt-20">
+    <section id="learn" class="mb-16 scroll-mt-28">
       <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Bonus</p>
       <h2 class="mb-6 text-3xl font-bold text-gray-900 md:text-4xl">Learn about Singapore</h2>
       <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -1049,12 +1130,24 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
 
     const checks = [...root.querySelectorAll<HTMLInputElement>('input[type=checkbox][data-key]')];
     const places = checks.filter((c) => c.dataset.price !== undefined);
-    const stops = checks.filter((c) => c.dataset.day && c.dataset.slot);
+    const stops = checks.filter((c) => c.dataset.stop !== undefined);
     const changiStops = checks.filter((c) => c.dataset.slot === 'changi');
     const itineraryList = root.querySelector<HTMLOListElement>('[data-itinerary]');
     const costInputs = [...root.querySelectorAll<HTMLInputElement>('[data-cost]')];
     const rateInput = root.querySelector<HTMLInputElement>('[data-rate]');
     const pickers = [...root.querySelectorAll<HTMLInputElement>('input[type=radio][data-fill]')];
+    const peopleInput = root.querySelector<HTMLInputElement>('[data-people]');
+    const roomPickers = [...root.querySelectorAll<HTMLInputElement>('input[type=radio][data-room]')];
+    const currencyPickers = [...root.querySelectorAll<HTMLSelectElement>('select[data-currency]')];
+    const currencyOf = (cost: string | undefined) =>
+      root.querySelector<HTMLSelectElement>(`select[data-currency="${cost}"]`)?.value ?? 'SGD';
+    // Convert an amount between SGD and LKR at the rate set at the top of the page.
+    const convert = (value: number, from: string, to: string) => {
+      const rate = num(rateInput?.value);
+      if (from === to) return value;
+      if (!rate) return 0;
+      return from === 'SGD' ? value * rate : value / rate;
+    };
     const bar = document.querySelector<HTMLElement>('[data-budget-bar]');
     const budgetPanel = document.getElementById('budget');
 
@@ -1068,24 +1161,34 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
     const update = () => {
       const picked = places.filter((c) => c.checked);
       const pickedStops = stops.filter((c) => c.checked);
-      const days = new Set(pickedStops.map((c) => c.dataset.day)).size;
+      const plan = planDays(pickedStops);
+      const days = plan.length;
       const nights = days ? Math.max(1, days - 1) : 0;
-      const tickets = picked.reduce((sum, c) => sum + num(c.dataset.price), 0);
+      // Everything is per person except the hotel, which is per room: people share rooms.
+      const people = Math.max(1, Math.round(num(peopleInput?.value)) || 1);
+      const perRoom = Number(roomPickers.find((r) => r.checked)?.value) || 2;
+      const rooms = Math.ceil(people / perRoom);
+      const tickets = picked.reduce((sum, c) => sum + num(c.dataset.price), 0) * people;
 
       let total = tickets;
       for (const input of costInputs) {
         const per = input.dataset.per;
         const count = per === 'night' ? nights : per === 'day' ? days : per === 'flight' ? 1 : days ? 1 : 0;
-        // The flight fare is typed in LKR; everything else is SGD.
-        const rate = num(rateInput?.value);
-        const sgd = per === 'flight' ? (rate ? num(input.value) / rate : 0) : num(input.value);
-        const sum = sgd * count;
+        const times = input.dataset.cost === 'hotel' ? rooms : people;
+        // Each cost can be typed in SGD or LKR; the budget adds everything up in SGD.
+        const sgd = convert(num(input.value), currencyOf(input.dataset.cost), 'SGD');
+        const sum = sgd * count * times;
         total += sum;
         out(`count-${input.dataset.cost}`, count);
         out(`sum-${input.dataset.cost}`, fmt(sum));
       }
 
       out('places', picked.length);
+      out('people', people);
+      out('people-word', people === 1 ? 'person' : 'people');
+      out('rooms', rooms);
+      out('rooms-word', rooms === 1 ? 'room' : 'rooms');
+      out('per-person', fmt(total / people));
       out('days', days);
       out('nights', nights);
       out('days-word', days === 1 ? 'day' : 'days');
@@ -1093,15 +1196,91 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
       out('tickets', fmt(tickets));
       out('total', fmt(total));
       out('lkr', fmt(total * num(rateInput?.value)));
-      out('rate', fmt(num(rateInput?.value)));
+      out('rate', num(rateInput?.value).toLocaleString('en-US', { maximumFractionDigits: 2 }));
       root.querySelector('[data-empty]')?.toggleAttribute('hidden', picked.length > 0);
       if (bar) bar.style.display = picked.length && !panelVisible ? 'flex' : '';
-      buildItinerary(pickedStops);
+      buildItinerary(plan);
     };
 
-    // ---- Itinerary: group picked places and shops into days (by area), then by time of day.
-    const SLOTS = ['morning', 'afternoon', 'evening'];
-    const SLOT_LABEL: Record<string, string> = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' };
+    // ---- Itinerary planner (runs in the browser, no backend) ----
+    // Groups picked places into days by distance and time needed, then orders each day.
+    type Stop = { c: HTMLInputElement; lat: number; lng: number; hours: number; evening: boolean };
+    type Day = { stops: Stop[]; evening: Stop[]; load: number; eveLoad: number };
+    const DAY_HOURS = 9; // 9 am to 6 pm
+    const EVENING_HOURS = 4; // 6 pm to 10 pm
+    const km = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+      const r = (d: number) => (d * Math.PI) / 180;
+      const x = r(b.lng - a.lng) * Math.cos(r((a.lat + b.lat) / 2));
+      const y = r(b.lat - a.lat);
+      return Math.sqrt(x * x + y * y) * 6371;
+    };
+    // Rough door-to-door time in Singapore: about 25 km/h plus 15 minutes of walking and waiting.
+    const travel = (a: Stop, b: Stop) => km(a, b) / 25 + 0.25;
+    const toStop = (c: HTMLInputElement): Stop => ({
+      c,
+      lat: Number(c.dataset.lat),
+      lng: Number(c.dataset.lng),
+      hours: Number(c.dataset.hours) || 1,
+      evening: c.dataset.evening === 'true',
+    });
+
+    function planDays(picked: HTMLInputElement[]): Day[] {
+      const all = picked.map(toStop);
+      const remaining = all.filter((s) => !s.evening).sort((a, b) => b.hours - a.hours);
+      const days: Day[] = [];
+      // Daytime: start each day with the longest visit left, then keep adding the nearest place
+      // that still fits in the day.
+      while (remaining.length) {
+        const day: Day = { stops: [remaining.shift()!], evening: [], load: 0, eveLoad: 0 };
+        day.load = day.stops[0].hours;
+        for (;;) {
+          const last = day.stops[day.stops.length - 1];
+          let best = -1;
+          let bestKm = Infinity;
+          remaining.forEach((s, i) => {
+            const d = km(last, s);
+            if (day.load + travel(last, s) + s.hours <= DAY_HOURS && d < bestKm) {
+              best = i;
+              bestKm = d;
+            }
+          });
+          if (best < 0) break;
+          const next = remaining.splice(best, 1)[0];
+          day.load += travel(last, next) + next.hours;
+          day.stops.push(next);
+        }
+        days.push(day);
+      }
+      // Evenings: put each night-time stop on the day that ends closest to it, if there's room.
+      for (const s of all.filter((x) => x.evening).sort((a, b) => b.hours - a.hours)) {
+        let best: Day | undefined;
+        let bestKm = Infinity;
+        for (const day of days) {
+          const from = day.evening[day.evening.length - 1] ?? day.stops[day.stops.length - 1];
+          const d = from ? km(from, s) : Infinity;
+          const extra = day.evening.length ? travel(day.evening[day.evening.length - 1], s) : 0;
+          if (day.eveLoad + extra + s.hours <= EVENING_HOURS && d < bestKm) {
+            best = day;
+            bestKm = d;
+          }
+        }
+        if (!best) {
+          best = { stops: [], evening: [], load: 0, eveLoad: 0 };
+          days.push(best);
+        }
+        best.eveLoad += (best.evening.length ? travel(best.evening[best.evening.length - 1], s) : 0) + s.hours;
+        best.evening.push(s);
+      }
+      // The lightest day becomes Day 1, since you land that morning.
+      if (days.length > 1) {
+        const lightest = days.reduce((a, b) => (b.load + b.eveLoad < a.load + a.eveLoad ? b : a));
+        days.splice(days.indexOf(lightest), 1);
+        days.unshift(lightest);
+      }
+      return days;
+    }
+
+    // ---- Itinerary rendering ----
     const el = (tag: string, cls: string, text?: string) => {
       const node = document.createElement(tag);
       node.className = cls;
@@ -1110,27 +1289,45 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
     };
     const pickedLabel = (name: string) =>
       root.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.dataset.label;
-
-    function buildItinerary(picked: HTMLInputElement[]) {
-      if (!itineraryList) return;
-      const byDay = new Map<number, HTMLInputElement[]>();
-      for (const c of picked) {
-        const d = Number(c.dataset.day);
-        byDay.set(d, [...(byDay.get(d) ?? []), c]);
+    const clock = (t: number) => {
+      const q = Math.round(t * 4) / 4;
+      const h = Math.floor(q);
+      const m = Math.round((q - h) * 60);
+      return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+    };
+    const mainArea = (stops: Stop[]) => {
+      const count = new Map<string, number>();
+      for (const s of stops) {
+        const a = s.c.dataset.area;
+        if (a) count.set(a, (count.get(a) ?? 0) + s.hours);
       }
-      const order = [...byDay.keys()].sort((a, b) => a - b);
+      return [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    };
+    const row = (time: number, s: Stop) => {
+      const li = el('li', 'flex gap-4');
+      li.append(el('span', 'w-20 flex-shrink-0 text-sm font-semibold text-gray-900', clock(time)));
+      const price = Number(s.c.dataset.price) || 0;
+      const hrs = s.hours < 1 ? `${s.hours * 60} min` : `${s.hours} h`;
+      li.append(el('span', 'text-gray-600', `${s.c.dataset.name} · ~${hrs}${price ? ` · ~SGD ${price}` : ''}`));
+      return li;
+    };
+
+    function buildItinerary(plan: Day[]) {
+      if (!itineraryList) return;
       const atChangi = changiStops.filter((c) => c.checked);
-      if (!order.length && atChangi.length) order.push(0); // only airport picks: one short day
-      root!.querySelector('[data-itinerary-empty]')?.toggleAttribute('hidden', order.length > 0);
+      const days = plan.length ? plan : atChangi.length ? [{ stops: [], evening: [], load: 0, eveLoad: 0 }] : [];
+      root!.querySelector('[data-itinerary-empty]')?.toggleAttribute('hidden', days.length > 0);
       itineraryList.replaceChildren();
-      if (!order.length) return;
+      if (!days.length) return;
 
       const area = pickedLabel('area');
       const foodStyle = pickedLabel('food-style');
       const transport = pickedLabel('transport-style');
       const airline = pickedLabel('airline');
-
+      const people = Math.max(1, Math.round(num(peopleInput?.value)) || 1);
+      const room = roomPickers.find((r) => r.checked)?.dataset.label;
       const summary = [
+        `${people} ${people === 1 ? 'traveller' : 'travellers'}${room && people > 1 ? `, ${room.toLowerCase()} rooms` : ''}`,
         area && `Staying in ${area}`,
         foodStyle && `Eating at ${foodStyle.toLowerCase()}`,
         transport && `Getting around by ${transport.toLowerCase()}`,
@@ -1139,34 +1336,43 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
         itineraryList.append(el('li', 'rounded-2xl bg-gray-50 px-6 py-4 text-sm text-gray-600', summary.join(' · ')));
       }
 
-      order.forEach((d, i) => {
+      days.forEach((day, i) => {
         const card = el('li', 'rounded-2xl border border-gray-200 p-6');
-        card.append(el('p', 'mb-3 text-sm font-semibold uppercase tracking-wide text-periwinkle', `Day ${i + 1}`));
+        const where = mainArea([...day.stops, ...day.evening]);
+        card.append(
+          el('p', 'mb-3 text-sm font-semibold uppercase tracking-wide text-periwinkle', `Day ${i + 1}${where ? ` · ${where}` : ''}`),
+        );
+        // Day 1 starts later: you land, then drop your bags at the hotel.
+        let t = i === 0 ? 11 : 9;
         if (i === 0) {
-          const arrive = `Arrive at Changi${airline ? ` on ${airline}` : ''} and check in at your hotel${area ? ` in ${area}` : ''}.`;
+          const arrive = `Land at Changi${airline ? ` on ${airline}` : ''} and drop your bags at the hotel${area ? ` in ${area}` : ''}.`;
           card.append(el('p', 'mb-4 text-sm text-gray-500', arrive));
         }
-        for (const slot of SLOTS) {
-          const items = (byDay.get(d) ?? []).filter((c) => c.dataset.slot === slot);
-          if (!items.length) continue;
-          card.append(el('p', 'mb-1 text-sm font-semibold text-gray-900', SLOT_LABEL[slot]));
-          const ul = el('ul', 'mb-3 space-y-1');
-          for (const c of items) {
-            const price = Number(c.dataset.price) || 0;
-            ul.append(el('li', 'text-gray-600', `${c.dataset.name}${price ? ` (~SGD ${price})` : ''}`));
-          }
-          card.append(ul);
+        const ul = el('ul', 'space-y-2');
+        day.stops.forEach((s, j) => {
+          if (j > 0) t += travel(day.stops[j - 1], s);
+          ul.append(row(t, s));
+          t += s.hours;
+        });
+        if (day.evening.length) {
+          t = Math.max(t, 18.5);
+          day.evening.forEach((s, j) => {
+            if (j > 0) t += travel(day.evening[j - 1], s);
+            ul.append(row(t, s));
+            t += s.hours;
+          });
         }
-        if (i === order.length - 1) {
-          card.append(el('p', 'mt-2 text-sm text-gray-500', 'Check out and head to Changi for your flight home.'));
+        if (ul.childElementCount) card.append(ul);
+        if (i === days.length - 1) {
+          card.append(el('p', 'mt-4 text-sm text-gray-500', 'Check out and head to Changi for your flight home.'));
           if (atChangi.length) {
             card.append(el('p', 'mb-1 mt-3 text-sm font-semibold text-gray-900', 'At Changi before your flight'));
-            const ul = el('ul', 'space-y-1');
+            const cl = el('ul', 'space-y-1');
             for (const c of atChangi) {
               const price = Number(c.dataset.price) || 0;
-              ul.append(el('li', 'text-gray-600', `${c.dataset.name}${price ? ` (~SGD ${price})` : ''}`));
+              cl.append(el('li', 'text-gray-600', `${c.dataset.name}${price ? ` · ~SGD ${price}` : ''}`));
             }
-            card.append(ul);
+            card.append(cl);
           }
         }
         itineraryList.append(card);
@@ -1175,11 +1381,30 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
 
     // Restore saved state
     checks.forEach((c) => (c.checked = !!state.checks[c.dataset.key!]));
+    currencyPickers.forEach((sel) => {
+      const saved = state.costs[`cur-${sel.dataset.currency}`];
+      if (saved === 'SGD' || saved === 'LKR') sel.value = saved;
+    });
     costInputs.forEach((i) => {
       if (state.costs[i.dataset.cost!] !== undefined) i.value = state.costs[i.dataset.cost!];
     });
-    if (rateInput && state.costs.rate !== undefined) rateInput.value = state.costs.rate;
+    // Only a rate the visitor typed themselves is remembered; otherwise today's rate is fetched.
+    if (rateInput && state.costs.rateManual && state.costs.rate !== undefined) rateInput.value = state.costs.rate;
     pickers.forEach((r) => (r.checked = state.costs[`pick-${r.name}`] === r.value));
+    if (peopleInput && state.costs.people !== undefined) peopleInput.value = state.costs.people;
+    if (state.costs.room) roomPickers.forEach((r) => (r.checked = r.value === state.costs.room));
+    peopleInput?.addEventListener('input', () => {
+      state.costs.people = peopleInput.value;
+      save();
+      update();
+    });
+    roomPickers.forEach((r) =>
+      r.addEventListener('change', () => {
+        state.costs.room = r.value;
+        save();
+        update();
+      }),
+    );
 
     // Wire up
     checks.forEach((c) =>
@@ -1189,26 +1414,100 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
         update();
       }),
     );
-    [...costInputs, ...(rateInput ? [rateInput] : [])].forEach((i) =>
+    costInputs.forEach((i) =>
       i.addEventListener('input', () => {
-        state.costs[i.dataset.cost ?? 'rate'] = i.value;
+        state.costs[i.dataset.cost!] = i.value;
         save();
         update();
       }),
     );
+
+    // ---- Exchange rate: today's SGD to LKR rate from a free daily feed, unless the visitor
+    // typed their own. If the feed can't be reached, the rough default stays.
+    const rateStatus = root.querySelector<HTMLElement>('[data-rate-status]');
+    const rateLive = root.querySelector<HTMLButtonElement>('[data-rate-live]');
+    const RATE_FEEDS = [
+      'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/sgd.min.json',
+      'https://latest.currency-api.pages.dev/v1/currencies/sgd.min.json',
+    ];
+    const setStatus = (text: string, showLive: boolean) => {
+      if (rateStatus) rateStatus.textContent = text;
+      if (rateLive) rateLive.hidden = !showLive;
+    };
+    async function loadLiveRate() {
+      setStatus("Getting today's rate…", false);
+      for (const url of RATE_FEEDS) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 5000);
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const lkr = Number(data?.sgd?.lkr);
+          if (!(lkr > 0)) continue;
+          if (state.costs.rateManual) return; // they typed a rate while we waited
+          if (rateInput) rateInput.value = String(Math.round(lkr * 100) / 100);
+          const day = new Date(`${data.date}T00:00:00Z`).toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            timeZone: 'UTC',
+          });
+          setStatus(`Latest rate (${day}). Type to use your own.`, false);
+          update();
+          return;
+        } catch {
+          /* try the next feed */
+        }
+      }
+      setStatus("Couldn't get today's rate, so this is a rough one. Type your own.", false);
+    }
+    rateInput?.addEventListener('input', () => {
+      state.costs.rate = rateInput.value;
+      state.costs.rateManual = '1';
+      save();
+      setStatus('Your own rate.', true);
+      update();
+    });
+    rateLive?.addEventListener('click', () => {
+      delete state.costs.rate;
+      delete state.costs.rateManual;
+      save();
+      loadLiveRate();
+    });
+    if (state.costs.rateManual) setStatus('Your own rate.', true);
+    else loadLiveRate();
     // Picking an area or food style fills in its rough price; the number stays editable.
     pickers.forEach((r) =>
       r.addEventListener('change', () => {
         const target = root.querySelector<HTMLInputElement>(`[data-cost="${r.dataset.fill}"]`);
         state.costs[`pick-${r.name}`] = r.value;
         if (target) {
-          target.value = r.dataset.value!;
+          const from = r.dataset.valueCurrency ?? 'SGD';
+          target.value = String(Math.round(convert(num(r.dataset.value), from, currencyOf(r.dataset.fill))));
           state.costs[r.dataset.fill!] = target.value;
         }
         save();
         update();
       }),
     );
+    // Switching a box between SGD and LKR converts the amount already in it.
+    currencyPickers.forEach((sel) => {
+      let prev = sel.value;
+      sel.addEventListener('change', () => {
+        const cost = sel.dataset.currency!;
+        const input = root.querySelector<HTMLInputElement>(`[data-cost="${cost}"]`);
+        if (input && input.value !== '') {
+          input.value = String(Math.round(convert(num(input.value), prev, sel.value)));
+          state.costs[cost] = input.value;
+        }
+        prev = sel.value;
+        state.costs[`cur-${cost}`] = sel.value;
+        save();
+        update();
+      });
+    });
     // Start over: forget every tick, pick and price, then show the page fresh.
     root.querySelector('[data-reset]')?.addEventListener('click', () => {
       try {

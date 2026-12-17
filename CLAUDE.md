@@ -109,7 +109,9 @@ HTTPS-only), `X-Frame-Options: DENY`, Permissions-Policy, COOP, and a CSP.
 The CSP is strict because the site is almost entirely first-party: `script-src 'self'` with no
 `'unsafe-inline'` (Astro bundles hoisted scripts to `/_astro/*.js`; JSON-LD blocks aren't executable
 so CSP ignores them). The only external origins allowed are Google Fonts (`style-src`/`font-src`)
-and `https://www.youtube.com` in `frame-src` for the blog embeds. `style-src` needs `'unsafe-inline'`
+and `https://www.youtube.com` in `frame-src` for the blog embeds, plus two `connect-src` origins for
+the Singapore planner's daily SGD→LKR rate (`cdn.jsdelivr.net` and its mirror
+`latest.currency-api.pages.dev`, the free fawazahmed0 currency-api). `style-src` needs `'unsafe-inline'`
 for the inline `style=""` attributes in `PageHero` and the blog image grids.
 
 **Adding anything third-party means editing the CSP first**, or it will be silently blocked in
