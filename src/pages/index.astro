@@ -1,6 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
+// Books I recommend — add a book by adding an entry (cover goes in public/images/books/)
+const books = [
+  {
+    title: 'Rich Dad Poor Dad',
+    author: 'Robert T. Kiyosaki',
+    cover: '/images/books/rich-dad-poor-dad.webp',
+    note: 'Changed how I think about money, assets and making money work for you.',
+  },
+  {
+    title: 'The Psychology of Money',
+    author: 'Morgan Housel',
+    cover: '/images/books/psychology-of-money.webp',
+    note: 'Short stories on why building wealth is more about behaviour than knowledge.',
+  },
+];
+
 const blobs = [
   {
     src: '/images/home/img_4294-AoPGnkDejyIZrkRo.jpg',
@@ -208,6 +224,40 @@ const blobs = [
         >
           See More!
         </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Books I recommend -->
+  <section class="px-6 py-14">
+    <div class="mx-auto max-w-5xl">
+      <div class="mb-12 text-center">
+        <h2 class="mb-4 text-4xl font-bold text-gray-900 md:text-5xl">Books I Recommend Reading</h2>
+        <p class="mx-auto max-w-md text-lg text-gray-500">
+          Pages that shaped how I think. Pick one up!
+        </p>
+      </div>
+
+      <div class="grid gap-8 md:grid-cols-2">
+        {
+          books.map((book) => (
+            <div class="flex items-start gap-5">
+              <img
+                src={book.cover}
+                alt={`${book.title} by ${book.author} book cover`}
+                class="aspect-[2/3] w-28 flex-shrink-0 rounded-xl object-cover shadow-lg md:w-36"
+                loading="lazy"
+              />
+              <div>
+                <h3 class="mb-1 text-2xl font-bold text-gray-900">{book.title}</h3>
+                <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-periwinkle">
+                  {book.author}
+                </p>
+                <p class="leading-relaxed text-gray-500">{book.note}</p>
+              </div>
+            </div>
+          ))
+        }
       </div>
     </div>
   </section>
