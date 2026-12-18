@@ -46,6 +46,7 @@ const sections = [
 //   cat      which group it is listed in on the page
 const placeGroups = [
   { id: 'sights', title: 'Attractions' },
+  { id: 'museums', title: 'Museums and galleries' },
   { id: 'sentosa', title: 'Sentosa', note: 'The island resort south of the city. Most of these make a full day together.' },
   { id: 'culture', title: 'Cultural and heritage places' },
   {
@@ -59,7 +60,6 @@ const places = [
   { id: 'merlion', cat: 'sights', area: 'Marina Bay', text: 'Merlion Park', map: 'Merlion Park Singapore', price: 0, hours: 0.5, lat: 1.2868, lng: 103.8545 },
   { id: 'mbs', cat: 'sights', area: 'Marina Bay', text: 'Marina Bay Sands SkyPark Observation Deck', map: 'Marina Bay Sands SkyPark Observation Deck', price: 38, hours: 1, lat: 1.2834, lng: 103.8607 }, // paid
   { id: 'domes', cat: 'sights', area: 'Marina Bay', text: 'Gardens by the Bay: Flower Dome and Cloud Forest', map: 'Gardens by the Bay Flower Dome', price: 24, hours: 2.5, lat: 1.284, lng: 103.864 }, // paid
-  { id: 'artscience', cat: 'sights', area: 'Marina Bay', text: 'ArtScience Museum', map: 'ArtScience Museum Singapore', price: 19, hours: 2, lat: 1.2863, lng: 103.8593 }, // paid
   { id: 'flyer', cat: 'sights', area: 'Marina Bay', text: 'Singapore Flyer', map: 'Singapore Flyer', price: 40, hours: 1, lat: 1.2893, lng: 103.8631 }, // paid
   { id: 'rhapsody', cat: 'sights', area: 'Marina Bay', text: 'Supertree Grove and the Garden Rhapsody light show', map: 'Supertree Grove', price: 0, hours: 1, evening: true, lat: 1.2816, lng: 103.8636 },
   { id: 'spectra', cat: 'sights', area: 'Marina Bay', text: 'Spectra light and water show', map: 'Spectra Marina Bay Sands', price: 0, hours: 0.5, evening: true, lat: 1.283, lng: 103.859 },
@@ -84,13 +84,19 @@ const places = [
   { id: 'river-wonders', cat: 'sights', area: 'Mandai', text: 'River Wonders', map: 'River Wonders Mandai', price: 25, hours: 2, lat: 1.404, lng: 103.79 }, // paid
   { id: 'night-safari', cat: 'sights', area: 'Mandai', text: 'Night Safari', map: 'Night Safari Singapore', price: 41, hours: 3, evening: true, lat: 1.4022, lng: 103.788 }, // paid
   { id: 'ubin', cat: 'sights', area: 'Pulau Ubin', text: 'Bumboat to Pulau Ubin and cycle around the island', map: 'Pulau Ubin', price: 4, hours: 4, lat: 1.392, lng: 103.991 },
+  // Museums and galleries (the ones on Sentosa stay in the Sentosa group)
+  { id: 'artscience', cat: 'museums', area: 'Marina Bay', text: 'ArtScience Museum', map: 'ArtScience Museum Singapore', price: 19, hours: 2, lat: 1.2863, lng: 103.8593 }, // paid
+  { id: 'national-gallery', cat: 'museums', area: 'City Hall', text: 'National Gallery Singapore', map: 'National Gallery Singapore', price: 20, hours: 2.5, lat: 1.2903, lng: 103.8519 },
+  { id: 'national-museum', cat: 'museums', area: 'Bras Basah', text: 'National Museum of Singapore', map: 'National Museum of Singapore', price: 24, hours: 2, lat: 1.2966, lng: 103.8485 }, // part closed for upgrading in 2026
+  { id: 'acm', cat: 'museums', area: 'Raffles Place', text: 'Asian Civilisations Museum', map: 'Asian Civilisations Museum', price: 15, hours: 2, lat: 1.2875, lng: 103.8514 },
+  { id: 'peranakan', cat: 'museums', area: 'Fort Canning', text: 'Peranakan Museum', map: 'Peranakan Museum Singapore', price: 12, hours: 1.5, lat: 1.2944, lng: 103.849 },
+  { id: 'battlebox', cat: 'museums', area: 'Fort Canning', text: 'The Battlebox at Fort Canning (WWII bunker)', map: 'The Battlebox Fort Canning', price: 20, hours: 1, lat: 1.2937, lng: 103.8467 }, // paid
   // Cultural and heritage places
   { id: 'chinatown', cat: 'culture', area: 'Chinatown', text: 'Chinatown and the Buddha Tooth Relic Temple', map: 'Buddha Tooth Relic Temple', price: 0, hours: 1.5, lat: 1.2815, lng: 103.8443 },
   { id: 'sri-mariamman', cat: 'culture', area: 'Chinatown', text: 'Sri Mariamman Temple, the oldest Hindu temple in Singapore', map: 'Sri Mariamman Temple Singapore', price: 0, hours: 0.5, lat: 1.2827, lng: 103.8452 },
   { id: 'thian-hock-keng', cat: 'culture', area: 'Chinatown', text: 'Thian Hock Keng Temple', map: 'Thian Hock Keng Temple', price: 0, hours: 0.5, lat: 1.2808, lng: 103.8476 },
   { id: 'little-india', cat: 'culture', area: 'Little India', text: 'Little India and Sri Veeramakaliamman Temple', map: 'Sri Veeramakaliamman Temple', price: 0, hours: 1.5, lat: 1.3074, lng: 103.852 },
   { id: 'kampong-glam', cat: 'culture', area: 'Kampong Glam', text: 'Kampong Glam: Sultan Mosque and Haji Lane', map: 'Haji Lane Singapore', price: 0, hours: 1.5, lat: 1.3006, lng: 103.859 },
-  { id: 'battlebox', cat: 'culture', area: 'Fort Canning', text: 'The Battlebox at Fort Canning (WWII bunker)', map: 'The Battlebox Fort Canning', price: 20, hours: 1, lat: 1.2937, lng: 103.8467 }, // paid
   { id: 'fort-siloso', cat: 'sentosa', area: 'Sentosa', text: 'Fort Siloso: WWII coastal fort and museum', map: 'Fort Siloso Sentosa', price: 0, hours: 1.5, lat: 1.2601, lng: 103.8106 },
   { id: 'haw-par', cat: 'culture', area: 'West', text: 'Haw Par Villa', map: 'Haw Par Villa', price: 0, hours: 1.5, lat: 1.283, lng: 103.782 },
   // At Changi Airport: no map position, they go on the last day of the itinerary
