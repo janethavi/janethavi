@@ -10,6 +10,9 @@ import PageHero from '../../components/PageHero.astro';
 // below with at least one ticked place counts as a day of the trip; nights = days - 1
 // (at least 1). Ticket prices of ticked places are added automatically.
 
+// When the prices on this page (tickets, hotels, food, transport, flights) were last checked.
+// Update this whenever you refresh them; it shows small at the top of the planner.
+const pricesUpdated = { iso: '2026-12-18', label: '18 Dec 2026' };
 const playlistId = 'PLNRnyCo3jbN4'; // "Days in Singapore" on Days of Janeth
 // The videos in that playlist. Thumbnails are saved under public/images/resources/videos/<id>.webp
 // (the CSP allows no images from YouTube). Add a new video here when the playlist grows.
@@ -37,11 +40,13 @@ const sections = [
 //   lat/lng  rough location, used to keep nearby places on the same day
 //   hours    rough time to spend there (travel time is added on top)
 //   evening  true = only makes sense at night (shows, night safari, river cruise)
-//   price    rough adult ticket in SGD for a tourist (0 = free); `// paid` = what Janeth
+//   price    rough adult ticket in SGD (0 = free), from Klook's regular (non-sale) price where
+//            possible; `// paid` = what Janeth
 //            actually paid per person in Aug 2026 (LKR / 260)
 //   cat      which group it is listed in on the page
 const placeGroups = [
   { id: 'sights', title: 'Attractions' },
+  { id: 'sentosa', title: 'Sentosa', note: 'The island resort south of the city. Most of these make a full day together.' },
   { id: 'culture', title: 'Cultural and heritage places' },
   {
     id: 'changi',
@@ -59,13 +64,18 @@ const places = [
   { id: 'rhapsody', cat: 'sights', area: 'Marina Bay', text: 'Supertree Grove and the Garden Rhapsody light show', map: 'Supertree Grove', price: 0, hours: 1, evening: true, lat: 1.2816, lng: 103.8636 },
   { id: 'spectra', cat: 'sights', area: 'Marina Bay', text: 'Spectra light and water show', map: 'Spectra Marina Bay Sands', price: 0, hours: 0.5, evening: true, lat: 1.283, lng: 103.859 },
   { id: 'river-cruise', cat: 'sights', area: 'Clarke Quay', text: 'Singapore River cruise from Clarke Quay', map: 'Clarke Quay', price: 28, hours: 1, evening: true, lat: 1.2906, lng: 103.8465 },
-  { id: 'cable-car', cat: 'sights', area: 'Sentosa', text: 'Singapore Cable Car (Sky Pass)', map: 'Singapore Cable Car Mount Faber', price: 30, hours: 1, lat: 1.2716, lng: 103.819 }, // paid
-  { id: 'uss', cat: 'sights', area: 'Sentosa', text: 'Universal Studios Singapore', map: 'Universal Studios Singapore', price: 83, hours: 7, lat: 1.254, lng: 103.8238 },
-  { id: 'oceanarium', cat: 'sights', area: 'Sentosa', text: 'Singapore Oceanarium', map: 'Singapore Oceanarium Sentosa', price: 55, hours: 2.5, lat: 1.2581, lng: 103.82 }, // paid
-  { id: 'luge', cat: 'sights', area: 'Sentosa', text: 'Skyline Luge Singapore', map: 'Skyline Luge Sentosa', price: 33, hours: 1.5, lat: 1.2526, lng: 103.8178 }, // paid
-  { id: 'tussauds', cat: 'sights', area: 'Sentosa', text: 'Madame Tussauds Singapore', map: 'Madame Tussauds Singapore', price: 38, hours: 1.5, lat: 1.2546, lng: 103.8186 }, // paid
-  { id: 'palawan', cat: 'sights', area: 'Sentosa', text: 'Palawan Beach and the suspension bridge', map: 'Palawan Beach Sentosa', price: 0, hours: 1.5, lat: 1.248, lng: 103.823 },
-  { id: 'siloso', cat: 'sights', area: 'Sentosa', text: 'Sunset at Siloso Beach', map: 'Siloso Beach', price: 0, hours: 1, evening: true, lat: 1.2554, lng: 103.8128 },
+  { id: 'cable-car', cat: 'sentosa', area: 'Sentosa', text: 'Singapore Cable Car (Sky Pass)', map: 'Singapore Cable Car Mount Faber', price: 30, hours: 1, lat: 1.2716, lng: 103.819 }, // paid
+  { id: 'uss', cat: 'sentosa', area: 'Sentosa', text: 'Universal Studios Singapore', map: 'Universal Studios Singapore', price: 83, hours: 7, lat: 1.254, lng: 103.8238 },
+  { id: 'oceanarium', cat: 'sentosa', area: 'Sentosa', text: 'Singapore Oceanarium', map: 'Singapore Oceanarium Sentosa', price: 55, hours: 2.5, lat: 1.2581, lng: 103.82 }, // paid
+  { id: 'harry-potter', cat: 'sentosa', area: 'Sentosa', text: 'Harry Potter: Visions of Magic (Resorts World Sentosa)', map: 'Harry Potter Visions of Magic Sentosa', price: 53, hours: 1, lat: 1.2557, lng: 103.8205 }, // limited run; more on peak days
+  { id: 'skyhelix', cat: 'sentosa', area: 'Sentosa', text: 'SkyHelix Sentosa (open-air ride 79 m up)', map: 'SkyHelix Sentosa', price: 18, hours: 0.5, lat: 1.2535, lng: 103.8184 },
+  { id: 'sensoryscape', cat: 'sentosa', area: 'Sentosa', text: 'Sentosa Sensoryscape (garden walk, lights at night)', map: 'Sentosa Sensoryscape', price: 0, hours: 0.5, lat: 1.2546, lng: 103.8208 },
+  { id: 'ifly', cat: 'sentosa', area: 'Sentosa', text: 'iFly Singapore indoor skydiving', map: 'iFly Singapore', price: 90, hours: 1.5, lat: 1.2557, lng: 103.814 },
+  { id: 'wings-of-time', cat: 'sentosa', area: 'Sentosa', text: 'Wings of Time night show at Siloso Beach', map: 'Wings of Time Sentosa', price: 22, hours: 0.5, evening: true, lat: 1.2559, lng: 103.8136 },
+  { id: 'luge', cat: 'sentosa', area: 'Sentosa', text: 'Skyline Luge Singapore', map: 'Skyline Luge Sentosa', price: 33, hours: 1.5, lat: 1.2526, lng: 103.8178 }, // paid
+  { id: 'tussauds', cat: 'sentosa', area: 'Sentosa', text: 'Madame Tussauds Singapore', map: 'Madame Tussauds Singapore', price: 38, hours: 1.5, lat: 1.2546, lng: 103.8186 }, // paid
+  { id: 'palawan', cat: 'sentosa', area: 'Sentosa', text: 'Palawan Beach and the suspension bridge', map: 'Palawan Beach Sentosa', price: 0, hours: 1.5, lat: 1.248, lng: 103.823 },
+  { id: 'siloso', cat: 'sentosa', area: 'Sentosa', text: 'Sunset at Siloso Beach', map: 'Siloso Beach', price: 0, hours: 1, evening: true, lat: 1.2554, lng: 103.8128 },
   { id: 'botanic', cat: 'sights', area: 'Botanic Gardens', text: 'Singapore Botanic Gardens', map: 'Singapore Botanic Gardens', price: 0, hours: 2, lat: 1.3138, lng: 103.8159 },
   { id: 'orchids', cat: 'sights', area: 'Botanic Gardens', text: 'National Orchid Garden', map: 'National Orchid Garden', price: 15, hours: 1, lat: 1.3114, lng: 103.8146 },
   { id: 'fort-canning', cat: 'sights', area: 'Fort Canning', text: 'Fort Canning Park and its Tree Tunnel', map: 'Fort Canning Tree Tunnel', price: 0, hours: 1, lat: 1.2953, lng: 103.846 },
@@ -81,7 +91,7 @@ const places = [
   { id: 'little-india', cat: 'culture', area: 'Little India', text: 'Little India and Sri Veeramakaliamman Temple', map: 'Sri Veeramakaliamman Temple', price: 0, hours: 1.5, lat: 1.3074, lng: 103.852 },
   { id: 'kampong-glam', cat: 'culture', area: 'Kampong Glam', text: 'Kampong Glam: Sultan Mosque and Haji Lane', map: 'Haji Lane Singapore', price: 0, hours: 1.5, lat: 1.3006, lng: 103.859 },
   { id: 'battlebox', cat: 'culture', area: 'Fort Canning', text: 'The Battlebox at Fort Canning (WWII bunker)', map: 'The Battlebox Fort Canning', price: 20, hours: 1, lat: 1.2937, lng: 103.8467 }, // paid
-  { id: 'fort-siloso', cat: 'culture', area: 'Sentosa', text: 'Fort Siloso: WWII coastal fort and museum', map: 'Fort Siloso Sentosa', price: 0, hours: 1.5, lat: 1.2601, lng: 103.8106 },
+  { id: 'fort-siloso', cat: 'sentosa', area: 'Sentosa', text: 'Fort Siloso: WWII coastal fort and museum', map: 'Fort Siloso Sentosa', price: 0, hours: 1.5, lat: 1.2601, lng: 103.8106 },
   { id: 'haw-par', cat: 'culture', area: 'West', text: 'Haw Par Villa', map: 'Haw Par Villa', price: 0, hours: 1.5, lat: 1.283, lng: 103.782 },
   // At Changi Airport: no map position, they go on the last day of the itinerary
   { id: 'rain-vortex', cat: 'changi', area: 'Jewel', text: 'HSBC Rain Vortex (light show in the evening)', map: 'HSBC Rain Vortex Jewel Changi', price: 0, hours: 0.5 },
@@ -118,6 +128,13 @@ const learnTopics = [
     ],
   },
   {
+    title: 'Lee Kuan Yew',
+    paras: [
+      "Singapore's first prime minister, from 1959 to 1990. A Cambridge-trained lawyer, he co-founded the People's Action Party and led the country through its split from Malaysia in 1965, which he called \"a moment of anguish\" on live television.",
+      'His government fought corruption hard, built the public housing most Singaporeans live in today, and made English the common working language next to Malay, Mandarin and Tamil. He died in 2015, aged 91. His own story, From Third World to First, is in Read more below.',
+    ],
+  },
+  {
     title: 'How Singapore got its name',
     paras: [
       'The name comes from "Singapura": Sanskrit simha (lion) + pura (city), the Lion City. It is the same simha that gives us the word Sinhala.',
@@ -139,6 +156,13 @@ const learnTopics = [
     ],
   },
 ];
+// The quick facts box fills the rest of the last row of Learn cards (4 cards a row on laptops).
+const factsSpan = {
+  0: 'lg:col-span-4 lg:grid-cols-4',
+  1: 'lg:col-span-3 lg:grid-cols-4',
+  2: 'lg:col-span-2 lg:grid-cols-2',
+  3: 'lg:col-span-1 lg:grid-cols-1',
+}[learnTopics.length % 4];
 
 const reading = [
   {
@@ -157,6 +181,13 @@ const reading = [
 
 const beforeYouGo = [
   { id: 'arrival-card', text: 'SG Arrival Card', href: 'https://eservices.ica.gov.sg/sgarrivalcard/', note: 'Free on the official ICA site or the MyICA app, within 3 days before you land. Avoid look-alike sites that charge a fee.' },
+  {
+    id: 'sky-garden',
+    text: '1-Arden Sky Garden at CapitaSpring',
+    href: 'https://www.sevenrooms.com/experiences/1arden/1-arden-sky-garden-urban-sky-walk-experience-9304739237',
+    free: true,
+    note: 'Booking is needed for a time slot. The views over the city from level 51 are free of charge.',
+  },
 ];
 
 // fare: rough economy RETURN fare per person in LKR (a mid-range assumption, not a quote).
@@ -301,6 +332,10 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
   />
 
   <div id="sg-planner" class="mx-auto max-w-6xl px-6 py-14">
+    <!-- When the ticket, hotel, food and flight prices were last checked: change pricesUpdated -->
+    <p class="mb-4 text-xs text-gray-400">
+      Prices updated <time datetime={pricesUpdated.iso}>{pricesUpdated.label}</time>
+    </p>
     <div class="mb-10 text-center">
       <h2 class="text-4xl font-bold text-gray-900 md:text-5xl">Singapore Trip Planner</h2>
     </div>
@@ -827,13 +862,21 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
           <ul class="grid gap-4 md:grid-cols-2">
             {
               beforeYouGo.map((item) => (
-                <li class="rounded-2xl border border-gray-200 p-5">
+                <li class="relative rounded-2xl border border-gray-200 p-5">
+                  {item.free && (
+                    <span class="absolute right-3 top-3 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                      Free
+                    </span>
+                  )}
                   {item.href ? (
                     <a
                       href={item.href}
                       target="_blank"
                       rel="noopener"
-                      class="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:text-periwinkle hover:decoration-periwinkle"
+                      class:list={[
+                        'font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:text-periwinkle hover:decoration-periwinkle',
+                        item.free && 'mr-12 inline-block',
+                      ]}
                     >
                       {item.text} ↗
                     </a>
@@ -1094,7 +1137,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             </article>
           ))
         }
-        <dl class="grid gap-3 self-start rounded-2xl bg-gray-50 p-5 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-4">
+        <dl class:list={['grid gap-3 self-start rounded-2xl bg-gray-50 p-5 sm:grid-cols-2', factsSpan]}>
           {
             facts.map((f) => (
               <div class="rounded-xl bg-white px-4 py-3">
