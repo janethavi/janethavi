@@ -150,9 +150,7 @@ const reading = [
 ];
 
 const beforeYouGo = [
-  { id: 'visa', text: 'Visa', note: 'Sri Lankan passport holders need a visa. Check the ICA website for how to apply.' },
   { id: 'arrival-card', text: 'SG Arrival Card', note: 'Free on the official ICA site or the MyICA app, within 3 days before you land. Avoid look-alike sites that charge a fee.' },
-  { id: 'insurance', text: 'Travel insurance' },
 ];
 
 // fare: rough economy RETURN fare per person in LKR (a mid-range assumption, not a quote).
@@ -228,12 +226,12 @@ const areas = [
 ];
 const defaultHotel = 150;
 const defaultPeople = 2;
-// Hotel prices are per room. People share rooms, so the planner works out how many rooms are needed.
+// Hotel prices are per room. People share rooms (Double = 2 a room), so the planner counts rooms.
 const roomTypes = [
-  { id: '1', name: 'Single', note: '1 person a room' },
-  { id: '2', name: 'Double or twin', note: '2 people a room' },
-  { id: '3', name: 'Triple', note: '3 people a room' },
-  { id: '4', name: 'Family', note: '4 people a room' },
+  { id: '1', name: 'Single' },
+  { id: '2', name: 'Double' },
+  { id: '3', name: 'Triple' },
+  { id: '4', name: 'Family' },
 ];
 const defaultRoom = '2';
 
@@ -253,14 +251,15 @@ const transportStyles = [
 ];
 const defaultTransport = 25; // same: about LKR 40,000 per person over 6 days
 
-// lat/lng/hours work like places: the itinerary puts each shop on a nearby day.
+// Where to shop: just a list (not part of the itinerary).
 const shopping = [
-  { id: 'shoppes', name: 'The Shoppes at Marina Bay Sands', note: 'Luxury brands under one roof', map: 'The Shoppes at Marina Bay Sands', hours: 1.5, lat: 1.284, lng: 103.859 },
-  { id: 'chinatown-market', name: 'Chinatown Street Market', note: 'Souvenirs, magnets and snacks', map: 'Chinatown Street Market', hours: 1, lat: 1.2833, lng: 103.844 },
-  { id: 'bugis-street', name: 'Bugis Street', note: 'Cheap clothes and souvenirs', map: 'Bugis Street', hours: 1.5, lat: 1.3006, lng: 103.8551 },
-  { id: 'mustafa', name: 'Mustafa Centre', note: 'Open late: electronics, gold, groceries, everything', map: 'Mustafa Centre', hours: 1.5, lat: 1.3099, lng: 103.8556 },
-  { id: 'vivocity', name: 'VivoCity', note: 'Big mall next to the Sentosa crossing', map: 'VivoCity', hours: 1.5, lat: 1.2644, lng: 103.8222 },
-  { id: 'orchard-malls', name: 'Orchard Road: ION Orchard and Takashimaya', note: 'Big brands and department stores', map: 'ION Orchard', hours: 2.5, lat: 1.304, lng: 103.8318 },
+  { name: 'The Shoppes at Marina Bay Sands', note: 'Luxury brands under one roof', map: 'The Shoppes at Marina Bay Sands' },
+  { name: 'Chinatown Street Market', note: 'Souvenirs, magnets and snacks', map: 'Chinatown Street Market' },
+  { name: 'Bugis Street', note: 'Cheap clothes and souvenirs', map: 'Bugis Street' },
+  { name: 'Little India', note: 'Saris, spices, flowers and gold jewellery around Serangoon Road', map: 'Little India Arcade' },
+  { name: 'Mustafa Centre', note: 'Open late: electronics, gold, groceries, everything', map: 'Mustafa Centre' },
+  { name: 'VivoCity', note: 'Big mall next to the Sentosa crossing', map: 'VivoCity' },
+  { name: 'Orchard Road: ION Orchard and Takashimaya', note: 'Big brands and department stores', map: 'ION Orchard' },
 ];
 
 const food = [
@@ -474,22 +473,6 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             }
           </ul>
 
-          <!-- Room type: how many people share a room, so the planner can count rooms -->
-          <h3 class="mb-3 text-xl font-bold text-gray-900">Room type</h3>
-          <ul class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4" role="radiogroup" aria-label="Room type">
-            {
-              roomTypes.map((r) => (
-                <li>
-                  <label class="flex h-full cursor-pointer flex-col rounded-2xl border border-gray-200 px-4 py-3 transition-colors hover:border-periwinkle has-[:checked]:border-periwinkle has-[:checked]:bg-periwinkle/10">
-                    <input type="radio" name="room" value={r.id} data-room data-label={r.name} checked={r.id === defaultRoom} class="sr-only" />
-                    <span class="font-semibold text-gray-900">{r.name}</span>
-                    <span class="text-sm text-gray-500">{r.note}</span>
-                  </label>
-                </li>
-              ))
-            }
-          </ul>
-
           <!-- Rough hotel cost: adjustable, feeds the budget -->
           <div class="mb-10 flex flex-col gap-4 rounded-2xl bg-gray-50 p-6 sm:flex-row sm:items-center sm:justify-between">
             <label class="flex flex-wrap items-center gap-3">
@@ -522,7 +505,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
           </div>
 
           <h3 class="mb-4 text-xl font-bold text-gray-900">Compare and book</h3>
-          <div class="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {
               bookingSites.map((b) => (
                 <a
@@ -537,10 +520,6 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
               ))
             }
           </div>
-          <label class="inline-flex cursor-pointer items-center gap-3 rounded-full border border-gray-200 px-5 py-3 transition-colors hover:border-periwinkle has-[:checked]:bg-gray-50">
-            <input type="checkbox" data-key="stay:booked" class={checkClass} />
-            <span class="font-semibold text-gray-900">My stay is booked</span>
-          </label>
             </div>
           </details>
         </section>
@@ -790,7 +769,8 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
             <div class="pb-12">
           <p class="mb-8 leading-relaxed text-gray-500">
             Built automatically from your picks: nearby places share a day, long visits get their own,
-            and evening shows go at night. Times are rough and include travel.
+            and evening shows go at night. Day 1 starts after you land and the last day ends at the
+            airport, so this also decides your number of nights. Times are rough and include travel.
           </p>
           <p data-itinerary-empty class="rounded-2xl bg-gray-50 p-6 text-center text-gray-500">
             Tick some places to visit in Step 1 and your day-by-day plan appears here.
@@ -931,8 +911,22 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
                 value={defaultPeople}
                 data-people
                 aria-label="Number of travellers"
-                class="w-20 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+                class="w-24 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
               />
+            </label>
+            <label class="flex items-center justify-between gap-3 text-sm font-semibold text-gray-900">
+              Room type
+              <select
+                data-room
+                aria-label="Room type: how many people share a room"
+                class="w-24 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+              >
+                {roomTypes.map((r) => (
+                  <option value={r.id} selected={r.id === defaultRoom}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
             </label>
             <label class="flex items-center justify-between gap-3 text-sm font-semibold text-gray-900">
               1 SGD in LKR
@@ -944,7 +938,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
                 value={defaultRate}
                 data-rate
                 aria-label="Exchange rate: LKR for 1 SGD"
-                class="w-20 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
+                class="w-24 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-gray-900 focus:outline-none focus:ring-2 focus:ring-periwinkle"
               />
             </label>
             <p class="text-xs leading-relaxed text-gray-500" aria-live="polite">
@@ -1013,30 +1007,18 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
       </aside>
     </div>
 
-    <!-- Shopping (optional, outside the numbered steps; picks still feed the itinerary) -->
+    <!-- Shopping (optional, outside the numbered steps): a list of places, plus a budget -->
     <section id="shopping" class="mb-16 mt-0 scroll-mt-28 lg:mt-20">
       <p class="mb-2 text-sm uppercase tracking-wider text-gray-500">Extra</p>
       <h2 class="mb-3 text-3xl font-bold text-gray-900 md:text-4xl">Shopping</h2>
       <p class="mb-8 leading-relaxed text-gray-500">
-        Tick the places you want to shop. They are added to your itinerary on a day you are
-        nearby.
+        Where to go shopping. Tap a name to open it in Google Maps.
       </p>
       <ul class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {
           shopping.map((sh) => (
-            <li class="flex items-start gap-3 rounded-2xl border border-gray-200 p-5 transition-colors hover:border-periwinkle has-[:checked]:bg-gray-50">
-              <input
-                type="checkbox"
-                data-key={`shop:${sh.id}`}
-                data-stop
-                data-lat={sh.lat}
-                data-lng={sh.lng}
-                data-hours={sh.hours}
-                data-name={`Shopping: ${sh.name}`}
-                class={checkClass}
-                aria-label={`Shop at ${sh.name}`}
-              />
-              <span class="min-w-0">
+            <li class="rounded-2xl border border-gray-200 p-5">
+              <span class="block min-w-0">
                 <a
                   href={mapsUrl(sh.map)}
                   target="_blank"
@@ -1205,7 +1187,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
     const rateInput = root.querySelector<HTMLInputElement>('[data-rate]');
     const pickers = [...root.querySelectorAll<HTMLInputElement>('input[type=radio][data-fill]')];
     const peopleInput = root.querySelector<HTMLInputElement>('[data-people]');
-    const roomPickers = [...root.querySelectorAll<HTMLInputElement>('input[type=radio][data-room]')];
+    const roomSelect = root.querySelector<HTMLSelectElement>('select[data-room]');
     const currencyPickers = [...root.querySelectorAll<HTMLSelectElement>('select[data-currency]')];
     const currencyOf = (cost: string | undefined) =>
       root.querySelector<HTMLSelectElement>(`select[data-currency="${cost}"]`)?.value ?? 'SGD';
@@ -1231,10 +1213,11 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
       const pickedStops = stops.filter((c) => c.checked);
       const plan = planDays(pickedStops);
       const days = plan.length;
-      const nights = days ? Math.max(1, days - 1) : 0;
+      // Days come from the itinerary (arrival day to departure day); nights are the ones in between.
+      const nights = days ? days - 1 : 0;
       // Everything is per person except the hotel, which is per room: people share rooms.
       const people = Math.max(1, Math.round(num(peopleInput?.value)) || 1);
-      const perRoom = Number(roomPickers.find((r) => r.checked)?.value) || 2;
+      const perRoom = Number(roomSelect?.value) || 2;
       const rooms = Math.ceil(people / perRoom);
       const tickets = picked.reduce((sum, c) => sum + num(c.dataset.price), 0) * people;
 
@@ -1277,6 +1260,8 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
     type Day = { stops: Stop[]; evening: Stop[]; load: number; eveLoad: number };
     const DAY_HOURS = 9; // 9 am to 6 pm
     const EVENING_HOURS = 4; // 6 pm to 10 pm
+    const ARRIVAL_HOURS = 7; // land in the morning, out sightseeing from about 11 am
+    const DEPARTURE_HOURS = 6; // back by mid-afternoon, then the airport (no evening plans)
     const km = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
       const r = (d: number) => (d * Math.PI) / 180;
       const x = r(b.lng - a.lng) * Math.cos(r((a.lat + b.lat) / 2));
@@ -1340,13 +1325,34 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
         best.eveLoad += (best.evening.length ? travel(best.evening[best.evening.length - 1], s) : 0) + s.hours;
         best.evening.push(s);
       }
-      // The lightest day becomes Day 1, since you land that morning.
-      if (days.length > 1) {
-        const lightest = days.reduce((a, b) => (b.load + b.eveLoad < a.load + a.eveLoad ? b : a));
-        days.splice(days.indexOf(lightest), 1);
-        days.unshift(lightest);
+      // Arrival and departure days are shorter. Use a light planned day for each, or add a
+      // free one (settle in / head to the airport). This is what decides the number of nights.
+      if (!days.length) return days;
+      const freeDay = (): Day => ({ stops: [], evening: [], load: 0, eveLoad: 0 });
+      const lightest = [...days].sort((a, b) => a.load - b.load)[0];
+      const first = lightest.load <= ARRIVAL_HOURS ? lightest : freeDay();
+      const rest = days.filter((d) => d !== first);
+      // A new arrival day: move short visits onto it from the other days, so it isn't empty.
+      if (!first.stops.length) {
+        const dayLoad = (stops: Stop[]) =>
+          stops.reduce((sum, st, k) => sum + st.hours + (k ? travel(stops[k - 1], st) : 0), 0);
+        const movable = rest
+          .flatMap((d) => d.stops.map((st) => ({ d, st })))
+          .sort((x, y) => x.st.hours - y.st.hours);
+        for (const { d, st } of movable) {
+          if (d.stops.length < 2) continue;
+          const next = [...first.stops, st];
+          if (dayLoad(next) > ARRIVAL_HOURS) continue;
+          first.stops = next;
+          first.load = dayLoad(next);
+          d.stops = d.stops.filter((x) => x !== st);
+          d.load = dayLoad(d.stops);
+        }
       }
-      return days;
+      const last =
+        rest.filter((d) => d.load <= DEPARTURE_HOURS && d.eveLoad === 0).sort((a, b) => a.load - b.load)[0] ??
+        freeDay();
+      return [first, ...rest.filter((d) => d !== last), last];
     }
 
     // ---- Itinerary rendering ----
@@ -1394,7 +1400,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
       const transport = pickedLabel('transport-style');
       const airline = pickedLabel('airline');
       const people = Math.max(1, Math.round(num(peopleInput?.value)) || 1);
-      const room = roomPickers.find((r) => r.checked)?.dataset.label;
+      const room = roomSelect?.selectedOptions[0]?.textContent?.trim();
       const summary = [
         `${people} ${people === 1 ? 'traveller' : 'travellers'}${room && people > 1 ? `, ${room.toLowerCase()} rooms` : ''}`,
         area && `Staying in ${area}`,
@@ -1432,6 +1438,7 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
           });
         }
         if (ul.childElementCount) card.append(ul);
+        else if (i === 0) card.append(el('p', 'text-gray-600', 'Settle in and explore near your hotel.'));
         if (i === days.length - 1) {
           card.append(el('p', 'mt-4 text-sm text-gray-500', 'Check out and head to Changi for your flight home.'));
           if (atChangi.length) {
@@ -1461,19 +1468,17 @@ const checkClass = 'mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-g
     if (rateInput && state.costs.rateManual && state.costs.rate !== undefined) rateInput.value = state.costs.rate;
     pickers.forEach((r) => (r.checked = state.costs[`pick-${r.name}`] === r.value));
     if (peopleInput && state.costs.people !== undefined) peopleInput.value = state.costs.people;
-    if (state.costs.room) roomPickers.forEach((r) => (r.checked = r.value === state.costs.room));
+    if (roomSelect && ['1', '2', '3', '4'].includes(state.costs.room)) roomSelect.value = state.costs.room;
     peopleInput?.addEventListener('input', () => {
       state.costs.people = peopleInput.value;
       save();
       update();
     });
-    roomPickers.forEach((r) =>
-      r.addEventListener('change', () => {
-        state.costs.room = r.value;
-        save();
-        update();
-      }),
-    );
+    roomSelect?.addEventListener('change', () => {
+      state.costs.room = roomSelect.value;
+      save();
+      update();
+    });
 
     // Wire up
     checks.forEach((c) =>
