@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 
 // Books I recommend — add a book by adding an entry (cover goes in public/images/books/)
+// `video` is optional: link to my review on YouTube, opened when the book is selected
 const books = [
   {
     title: 'Rich Dad Poor Dad',
@@ -20,6 +21,7 @@ const books = [
     author: 'Eric Jorgenson',
     cover: '/images/books/almanack-of-naval-ravikant.webp',
     note: "Naval's ideas on building wealth and finding happiness, distilled into one short read.",
+    video: 'https://www.youtube.com/shorts/IhyPYBVW4h8',
   },
 ];
 
@@ -367,25 +369,38 @@ const blobs = [
 
       <div class="grid gap-8 md:grid-cols-3 md:gap-10">
         {
-          books.map((book) => (
-            <div class="flex items-start gap-5 md:flex-col md:items-center md:text-center">
-              <img
-                src={book.cover}
-                alt={`${book.title} by ${book.author} book cover`}
-                class="aspect-[2/3] w-28 flex-shrink-0 rounded-xl object-cover shadow-lg ring-1 ring-gray-200 md:w-40"
-                loading="lazy"
-              />
-              <div>
-                <h3 class="mb-1 text-2xl font-bold text-gray-900 md:mx-auto md:min-h-[4rem] md:max-w-[14rem] md:text-balance">
-                  {book.title}
-                </h3>
-                <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-periwinkle">
-                  {book.author}
-                </p>
-                <p class="leading-relaxed text-gray-500">{book.note}</p>
-              </div>
-            </div>
-          ))
+          books.map((book) => {
+            // With a video the whole card links to it
+            const Card = book.video ? 'a' : 'div';
+            const link = book.video && { href: book.video, target: '_blank', rel: 'noopener' };
+            return (
+              <Card
+                {...link}
+                class="group flex items-start gap-5 md:flex-col md:items-center md:text-center"
+              >
+                <img
+                  src={book.cover}
+                  alt={`${book.title} by ${book.author} book cover`}
+                  class="aspect-[2/3] w-28 flex-shrink-0 rounded-xl object-cover shadow-lg ring-1 ring-gray-200 md:w-40"
+                  loading="lazy"
+                />
+                <div>
+                  <h3 class="mb-1 text-2xl font-bold text-gray-900 md:mx-auto md:min-h-[4rem] md:max-w-[14rem] md:text-balance">
+                    {book.title}
+                  </h3>
+                  <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-periwinkle">
+                    {book.author}
+                  </p>
+                  <p class="leading-relaxed text-gray-500">{book.note}</p>
+                  {book.video && (
+                    <p class="mt-3 font-semibold text-periwinkle group-hover:underline">
+                      Watch my review
+                    </p>
+                  )}
+                </div>
+              </Card>
+            );
+          })
         }
       </div>
     </div>
