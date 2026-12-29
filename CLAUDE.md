@@ -78,11 +78,18 @@ npm run add:update -- https://x.com/JanethAvishka/status/<id>   # several links/
 Or from the GitHub Actions tab: **Add life update → Run workflow**, paste the link(s). It commits
 and pushes, which triggers the Pages rebuild. That works from the GitHub mobile app too.
 
-The script calls `cdn.syndication.twimg.com/tweet-result` (the public endpoint behind X's embedded
-tweets, no auth), builds the HTML from X's entities (real link destinations, @mentions, #hashtags),
-and downloads full-size photos (`?name=large`) into `src/assets/updates/`. Re-adding a post that's
-already there refreshes it. **Both outputs are committed**, so the build never touches the network.
-To remove a post, delete its entry from the JSON (the script lists unreferenced images to delete).
+The script calls `publish.twitter.com/oembed` (X's official embed API, free, no auth) and rebuilds the
+HTML from it: real link destinations, @mentions, #hashtags. The post time comes from the post id.
+Re-adding a post that's already there refreshes its text and keeps its photos. **The JSON and images
+are committed**, so the build never touches the network. To remove a post, delete its entry from the
+JSON (the script lists unreferenced images to delete).
+
+**Photos need their own links:** oEmbed doesn't provide the files, so the script warns when a post has
+media. Paste the photo links after the post link (on x.com: right-click → Copy image address, a
+`https://pbs.twimg.com/media/…` URL; quote it in a shell), in the workflow or the command, and they're
+saved full-size to `src/assets/updates/<post id>-1.jpg`, `-2`… Files put there by hand are picked up too. Until Dec 2026
+the script used `cdn.syndication.twimg.com/tweet-result`, which included photos, but X now returns 403
+there for every post.
 
 Why by link and not automatic: X has no free way to *list* a timeline. The API's free tier is
 write-only, and the public timeline endpoint returns 429 to logged-out requests. Until Oct 2026 this

@@ -5,12 +5,18 @@
  *   npm run add:update -- https://x.com/JanethAvishka/status/123…  [more links or ids]
  *
  * What it does:
- *   1. fetches each post from X's public embed endpoint (the one that powers
- *      embedded tweets on other sites — no account, key or third party)
- *   2. downloads its photos into src/assets/updates/ (astro:assets optimises them)
- *   3. adds it to src/data/x-posts.json, which src/pages/life-updates.astro imports
+ *   1. fetches each post from X's official oEmbed API (free, no account or key)
+ *   2. adds it to src/data/x-posts.json, which src/pages/life-updates.astro imports
  *
- * Re-adding a post that is already there refreshes it (e.g. after an edit on X).
+ * Photos: oEmbed says a post has media but doesn't provide the files. Paste the
+ * photo links after the post they belong to (on x.com: right-click the photo →
+ * Copy image address) and they are saved full-size in src/assets/updates/:
+ *
+ *   npm run add:update -- <post link> "https://pbs.twimg.com/media/…" ["…"]
+ *
+ * Or save them there yourself as <post id>-1.jpg, -2.jpg… and add the post again.
+ *
+ * Re-adding a post that is already there refreshes its text and keeps its photos.
  * X offers no free way to list a timeline, so posts are added by link: either
  * here, or from the "Add life update" workflow in the GitHub Actions tab.
  *
@@ -28,14 +34,17 @@ const DATA_FILE = path.join(ROOT, 'src/data/x-posts.json');
 const HANDLE = 'JanethAvishka';
 const TIME_ZONE = 'Asia/Colombo';
 
-/** The embed endpoint wants a token derived from the id (same formula X's widget uses). */
-const tokenFor = (id) => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '');
-
 const escapeHtml = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** X's text arrives with &, < and > already entity-encoded. */
-const decodeEntities = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+/** Undo the entity-encoding in oEmbed's HTML (&amp; last, so nothing is decoded twice). */
+const decodeEntities = (s) =>
+  s
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
 
 /** Strip the scheme and trailing slash so links read like links, not URLs. */
 function displayUrl(url) {
@@ -53,66 +62,97 @@ function idFrom(arg) {
   return id;
 }
 
+/** Shown in the terminal, and as an annotation on the run page in GitHub Actions. */
+function warn(message) {
+  const prefix = process.env.GITHUB_ACTIONS ? '::warning::' : '  ! ';
+  process.stdout.write(`${prefix}${message}\n`);
+}
+
 async function fetchTweet(id) {
-  const url = `https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${tokenFor(id)}`;
-  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (life-updates sync)' } });
+  const post = encodeURIComponent(`https://twitter.com/${HANDLE}/status/${id}`);
+  const res = await fetch(
+    `https://publish.twitter.com/oembed?url=${post}&omit_script=1&dnt=true`,
+  );
   if (res.status === 404)
     throw new Error('not found — is the post deleted or the account private?');
   if (!res.ok) throw new Error(`X returned ${res.status}`);
-  const tweet = await res.json();
-  if (tweet.__typename !== 'Tweet')
-    throw new Error(`unavailable (${tweet.__typename ?? 'empty response'})`);
-  return tweet;
+  return res.json();
+}
+
+/** Post ids contain their creation time (ms since X's epoch) in the bits above 22. */
+const dateFrom = (id) => new Date(Number((BigInt(id) >> 22n) + 1288834974657n)).toISOString();
+
+/** t.co → the real destination. Falls back to the short link, which still works. */
+async function expand(url) {
+  try {
+    const res = await fetch(url, { redirect: 'manual' });
+    const target = res.headers.get('location');
+    if (target && /^https?:\/\//.test(target)) return target;
+  } catch {
+    // fall through
+  }
+  warn(`couldn't expand ${url}, keeping the short link`);
+  return url;
 }
 
 /**
- * Build the post body from X's entities: links get their real destination,
- * @mentions and #hashtags link back to X. Entity indices count code points, so
- * work on an array of characters rather than the UTF-16 string.
+ * Rebuild the post body from oEmbed's <p>: links get their real destination,
+ * @mentions and #hashtags link back to X. Only text and links we build ourselves
+ * end up in the output. Returns the HTML plus plain text (used for image alt text).
  */
-function toHtml(tweet) {
-  const chars = Array.from(tweet.text);
-  const [start, end] = tweet.display_text_range ?? [0, chars.length];
-  const e = tweet.entities ?? {};
-  const spans = [
-    ...(e.urls ?? []).map((u) => ({
-      at: u.indices,
-      html: link(u.expanded_url, displayUrl(u.expanded_url), 'underline hover:no-underline'),
-    })),
-    ...(e.user_mentions ?? []).map((m) => ({
-      at: m.indices,
-      html: link(`https://x.com/${m.screen_name}`, `@${m.screen_name}`),
-    })),
-    ...(e.hashtags ?? []).map((h) => ({
-      at: h.indices,
-      html: link(`https://x.com/hashtag/${h.text}`, `#${h.text}`),
-    })),
-  ]
-    .filter((s) => s.at[0] >= start && s.at[1] <= end)
-    .sort((a, b) => a.at[0] - b.at[0]);
+async function parseBody(embedHtml) {
+  const body = embedHtml.match(/<p[^>]*>([\s\S]*?)<\/p>/)?.[1];
+  if (body === undefined) throw new Error('unexpected response from X (no post text)');
 
-  let out = '';
-  let i = start;
-  for (const s of spans) {
-    out += escapeHtml(decodeEntities(chars.slice(i, s.at[0]).join('')));
-    out += s.html;
-    i = s.at[1];
+  let html = '';
+  let text = '';
+  let hasMedia = false;
+  const addText = (s) => {
+    const plain = decodeEntities(s.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, ''));
+    text += plain;
+    html += escapeHtml(plain);
+  };
+
+  let i = 0;
+  const anchors = [...body.matchAll(/<a href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
+  for (const m of anchors) {
+    addText(body.slice(i, m.index));
+    i = m.index + m[0].length;
+    const label = decodeEntities(m[2]);
+    if (label.startsWith('pic.twitter.com/')) {
+      hasMedia = true;
+      continue;
+    }
+
+    let href = decodeEntities(m[1]);
+    const isTag = /^[@#$]/.test(label);
+    if (isTag) href = href.split('?')[0];
+    else if (/^https?:\/\/t\.co\//.test(href)) href = await expand(href);
+
+    // A trailing link to another post is a quote-post, which X doesn't show as text.
+    const isLast = !body.slice(i).replace(/<a[^>]*>pic\.twitter\.com[^<]*<\/a>/g, '').trim();
+    if (!isTag && isLast && /^https?:\/\/(x|twitter)\.com\/\w+\/status\/\d+/.test(href)) continue;
+
+    // oEmbed drops blank lines before a link or tag, gluing it to the previous sentence.
+    if (/[^\s([{"'“‘/]$/.test(text)) {
+      text += '\n\n';
+      html += '\n\n';
+    }
+    text += isTag ? label : href;
+    html += isTag
+      ? link(href, label)
+      : link(href, displayUrl(href), 'underline hover:no-underline');
   }
-  out += escapeHtml(decodeEntities(chars.slice(i, end).join('')));
+  addText(body.slice(i));
 
-  return out
-    .trim()
-    .replace(/\n{3,}/g, '\n\n')
-    .replace(/\n/g, '<br />');
-}
-
-/** Plain text (used for image alt text): the visible text, with real link destinations. */
-function toText(tweet) {
-  const chars = Array.from(tweet.text);
-  const [start, end] = tweet.display_text_range ?? [0, chars.length];
-  let text = chars.slice(start, end).join('');
-  for (const u of tweet.entities?.urls ?? []) text = text.replace(u.url, u.expanded_url);
-  return decodeEntities(text).trim();
+  return {
+    text: text.trim(),
+    html: html
+      .trim()
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/\n/g, '<br />'),
+    hasMedia,
+  };
 }
 
 const displayDate = (iso) =>
@@ -123,35 +163,59 @@ const displayDate = (iso) =>
     year: 'numeric',
   }).format(new Date(iso));
 
-async function downloadImage(url, file) {
-  const dest = path.join(IMAGE_DIR, file);
-  if (existsSync(dest)) return;
-  // name=large is the full-resolution variant; the bare URL is capped smaller.
-  const res = await fetch(`${url}?name=large`);
-  if (!res.ok) throw new Error(`${res.status} for ${url}`);
-  await writeFile(dest, Buffer.from(await res.arrayBuffer()));
+/** Group the arguments: each photo link belongs to the post link before it. */
+function groupArgs(args) {
+  const photosById = new Map();
+  let id;
+  for (const arg of args) {
+    if (/^https:\/\/pbs\.twimg\.com\/media\//.test(arg)) {
+      if (!id) throw new Error('Put the post link before its photo links');
+      photosById.get(id).push(arg);
+    } else {
+      id = idFrom(arg);
+      if (!photosById.has(id)) photosById.set(id, []);
+    }
+  }
+  return photosById;
 }
 
-async function toPost(tweet) {
-  const id = tweet.id_str;
-  // Photos, plus the still frame of a video/GIF so the card isn't blank.
-  const media = tweet.mediaDetails ?? [];
-  const images = [];
-  for (const [n, m] of media.entries()) {
-    const file = `${id}-${n + 1}${path.extname(new URL(m.media_url_https).pathname) || '.jpg'}`;
-    await downloadImage(m.media_url_https, file);
-    images.push(file);
+/** Save the n-th photo of a post, at full size whatever size the link was for. */
+async function downloadPhoto(link, id, n) {
+  const url = new URL(link);
+  const [, name, ext] = url.pathname.match(/^\/media\/([\w-]+)(?:\.(\w+))?/) ?? [];
+  const format = url.searchParams.get('format') ?? ext ?? 'jpg';
+  if (!name || !/^(jpe?g|png|webp)$/.test(format)) throw new Error(`Not a photo link: ${link}`);
+  const res = await fetch(`https://pbs.twimg.com/media/${name}?format=${format}&name=large`);
+  if (!res.ok) throw new Error(`photo ${n}: X returned ${res.status}`);
+  const file = `${id}-${n}.${format}`;
+  await writeFile(path.join(IMAGE_DIR, file), Buffer.from(await res.arrayBuffer()));
+}
+
+async function toPost(id, tweet, existing, photoLinks) {
+  const { text, html, hasMedia } = await parseBody(tweet.html);
+  const date = dateFrom(id);
+  for (const [i, photo] of photoLinks.entries()) await downloadPhoto(photo, id, i + 1);
+  // Photos already in the repo for this post, in order (-1, -2, …).
+  const images = (await readdir(IMAGE_DIR))
+    .filter((f) => f.startsWith(`${id}-`))
+    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+
+  if (hasMedia && !images.length) {
+    warn(
+      `${id} has a photo or video that X doesn't provide here. To show a photo, run this again with the photo link after the post link (on x.com: right-click the photo → Copy image address).`,
+    );
   }
+  if (/(…|\.\.\.)$/.test(text)) warn(`${id} may be cut short by X, check the text`);
 
   return {
     id,
-    url: `https://x.com/${tweet.user?.screen_name || HANDLE}/status/${id}`,
-    date: tweet.created_at,
-    displayDate: displayDate(tweet.created_at),
-    text: toText(tweet),
-    html: toHtml(tweet),
-    images,
-    hasVideo: media.some((m) => m.type !== 'photo'),
+    url: `https://x.com/${HANDLE}/status/${id}`,
+    date,
+    displayDate: displayDate(date),
+    text,
+    html,
+    images: images.length ? images : (existing?.images ?? []),
+    hasVideo: existing?.hasVideo ?? false,
   };
 }
 
@@ -161,10 +225,11 @@ async function main() {
     .flatMap((a) => a.split(/[\s,]+/))
     .filter(Boolean);
   if (!args.length) {
-    process.stderr.write('Usage: npm run add:update -- <post link or id> [more…]\n');
+    process.stderr.write('Usage: npm run add:update -- <post link or id> [photo links] [more posts…]\n');
     process.exit(1);
   }
-  const ids = [...new Set(args.map(idFrom))];
+  const photosById = groupArgs(args);
+  const ids = [...photosById.keys()];
 
   await mkdir(IMAGE_DIR, { recursive: true });
   const feed = existsSync(DATA_FILE)
@@ -176,11 +241,11 @@ async function main() {
   for (const id of ids) {
     try {
       const tweet = await fetchTweet(id);
-      const handle = tweet.user?.screen_name;
+      const handle = tweet.author_url?.split('/').pop();
       if (handle && handle.toLowerCase() !== HANDLE.toLowerCase()) {
         throw new Error(`posted by @${handle}, not @${HANDLE}`);
       }
-      const post = await toPost(tweet);
+      const post = await toPost(id, tweet, byId.get(id), photosById.get(id));
       process.stdout.write(
         `${byId.has(id) ? 'Updated' : 'Added'} ${post.displayDate}: ${post.text.slice(0, 70)}…\n`,
       );
