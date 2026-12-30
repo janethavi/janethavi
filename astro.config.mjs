@@ -6,10 +6,9 @@ export default defineConfig({
   output: 'static',
   integrations: [
     tailwind(),
-    // noindex pages stay out of the sitemap too: the 404 page, and /resources/ (plus its planners) while it's a draft.
+    // The 404 page is noindex, so it stays out of the sitemap too.
     sitemap({
-      filter: (page) =>
-        !page.endsWith('/404/') && !page.endsWith('/404') && !page.includes('/resources/'),
+      filter: (page) => !page.endsWith('/404/') && !page.endsWith('/404'),
     }),
   ],
   site: 'https://janethfernando.me',

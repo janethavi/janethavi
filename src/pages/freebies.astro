@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import singaporeCover from '../assets/resources/singapore-merlion.jpg';
+
+// Add a freebie by adding an entry: each one is a card, in this order. `href` is the
+// download/link: leave it out to show "Coming soon". Files you host yourself go in
+// public/freebies/ (e.g. href: '/freebies/singapore-travel-planner.pdf'). Covers go in src/assets/resources/.
+const freebies: {
+  title: string;
+  description: string;
+  category: string;
+  cover: ImageMetadata;
+  coverAlt: string;
+  badge?: string;
+  href?: string;
+  cta?: string;
+}[] = [
+  {
+    title: 'Singapore Travel Planner',
+    description:
+      'I spent 6 days in Singapore and turned it into an interactive planner. Pick the places you want to see and get a rough budget for your whole trip.',
+    category: 'Travel',
+    cover: singaporeCover,
+    coverAlt: 'The Merlion statue at Marina Bay, Singapore, lit up at night',
+    badge: 'First giveaway',
+    href: '/freebies/singapore/',
+    cta: 'Open the planner',
+  },
+];
+
+const isExternal = (href: string) => href.startsWith('http');
+---
+
+<Layout
+  title="Freebies | Janeth Fernando"
+  description="Freebies from Janeth Fernando, starting with an interactive Singapore travel planner: places to visit, where to stay, food, flights from Colombo and a live budget."
+>
+  <PageHero
+    title="Freebies"
+    subtitle="Things I made to help you, free to use.."
+    image="/images/home/img_5388-AE04XWboOWcrbvxP.JPG"
+    imagePos="50% 30%"
+  />
+
+  <div class="mx-auto max-w-5xl px-6 py-14">
+    <div class="mb-12 text-center">
+      <h2 class="mb-4 text-4xl font-bold text-gray-900 md:text-5xl">Grab what you need</h2>
+      <p class="mx-auto max-w-md text-lg text-gray-500">
+        Guides and planners I wish I had earlier. All free!
+      </p>
+    </div>
+
+    <!-- Cards: the whole card is the link -->
+    <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      {
+        freebies.map((f) => {
+          const Card = f.href ? 'a' : 'div';
+          return (
+            <Card
+              href={f.href}
+              target={f.href && isExternal(f.href) ? '_blank' : undefined}
+              rel={f.href && isExternal(f.href) ? 'noopener' : undefined}
+              class="group flex flex-col overflow-hidden rounded-2xl border border-gray-200"
+            >
+              <div class="relative">
+                <Image
+                  src={f.cover}
+                  alt={f.coverAlt}
+                  widths={[400, 680]}
+                  sizes="(min-width: 1024px) 320px, (min-width: 768px) 50vw, 100vw"
+                  class="aspect-[4/3] w-full object-cover object-[50%_45%]"
+                />
+                {f.badge && (
+                  <span class="absolute left-4 top-4 rounded-full bg-periwinkle px-4 py-1.5 text-sm font-semibold text-white">
+                    {f.badge}
+                  </span>
+                )}
+              </div>
+              <div class="flex flex-1 flex-col p-7">
+                <p class="mb-3 text-sm uppercase tracking-wider text-gray-500">{f.category}</p>
+                <h3 class="mb-3 text-2xl font-bold text-gray-900">{f.title}</h3>
+                <p class="mb-8 leading-relaxed text-gray-500">{f.description}</p>
+                <div class="mt-auto">
+                  {f.href ? (
+                    <span class="inline-block rounded-full bg-periwinkle px-8 py-3 font-semibold text-white transition-colors group-hover:text-ink">
+                      {f.cta ?? 'Get it free'}
+                    </span>
+                  ) : (
+                    <span class="inline-block rounded-full bg-gray-100 px-8 py-3 font-semibold text-gray-400">
+                      Coming soon
+                    </span>
+                  )}
+                </div>
+              </div>
+            </Card>
+          );
+        })
+      }
+      <!-- Always last: fills the grid while there are only a few freebies -->
+      <div
+        class="flex items-center justify-center rounded-2xl border border-dashed border-gray-300 p-7 text-center text-gray-500"
+      >
+        <p>More freebies are on the way. Stay tuned!</p>
+      </div>
+    </div>
+
+    <!-- Request a freebie -->
+    <div class="mt-16 rounded-2xl bg-gray-950 px-8 py-12 text-center text-white">
+      <h2 class="mb-4 text-3xl font-bold md:text-4xl">Want something specific?</h2>
+      <p class="mx-auto mb-8 max-w-md text-gray-300">
+        Tell me what would help you, and it might be the next freebie.
+      </p>
+      <a
+        href="/about/#contactme"
+        class="inline-block rounded-full bg-periwinkle px-8 py-3 font-semibold text-white transition-colors hover:text-ink"
+      >
+        Ask Now
+      </a>
+    </div>
+  </div>
+</Layout>

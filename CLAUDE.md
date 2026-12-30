@@ -27,7 +27,8 @@ src/
   layouts/Layout.astro     # <head>/SEO/nav/footer shell + entrance-animation script
   components/PageHero.astro # the dark banner every page uses (title, subtitle, circle photo)
   pages/                    # one file per route: index, about, gallery, writings,
-                            #   life-updates, experiences, sinharaja, bundala, [slug]
+                            #   life-updates, experiences, sinharaja, bundala, [slug],
+                            #   freebies (+ freebies/singapore, the trip planner)
   content/blog/*.md         # blog posts (Markdown) — see below
   content/config.ts         # blog frontmatter schema
   data/x-posts.json         # X posts shown on Life Updates — see below
