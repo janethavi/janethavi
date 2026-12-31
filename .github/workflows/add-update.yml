@@ -2,14 +2,15 @@
 #
 # Actions tab → "Add life update" → Run workflow → paste the post link(s).
 # Runs scripts/add-update.mjs, commits the post, and that push triggers
-# the Cloudflare Pages rebuild. For photos, paste their links after the post link. Works from the GitHub mobile app too.
+# the Cloudflare Pages rebuild. Photos are fetched automatically;
+# if any are missing, paste their links after the post link. Works from the GitHub mobile app too.
 name: Add life update
 
 on:
   workflow_dispatch:
     inputs:
       posts:
-        description: 'X post link, then its photo links (right-click photo → Copy image address), separated by spaces'
+        description: 'X post link(s), separated by spaces. If photos are missing, add their links after the post link'
         required: true
 
 permissions:

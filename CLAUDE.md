@@ -85,8 +85,10 @@ Re-adding a post that's already there refreshes its text and keeps its photos. *
 are committed**, so the build never touches the network. To remove a post, delete its entry from the
 JSON (the script lists unreferenced images to delete).
 
-**Photos need their own links:** oEmbed doesn't provide the files, so the script warns when a post has
-media. Paste the photo links after the post link (on x.com: right-click → Copy image address, a
+**Photos:** oEmbed doesn't provide the files. The script gets their links from FxTwitter
+(`api.fxtwitter.com`, free third-party service, no key; used only when adding a post, never by the site),
+and only for posts with media and no photos yet. If that fails the post is still added, with a warning:
+paste the photo links after the post link (on x.com: right-click → Copy image address, a
 `https://pbs.twimg.com/media/…` URL; quote it in a shell), in the workflow or the command, and they're
 saved full-size to `src/assets/updates/<post id>-1.jpg`, `-2`… Files put there by hand are picked up too. Until Dec 2026
 the script used `cdn.syndication.twimg.com/tweet-result`, which included photos, but X now returns 403

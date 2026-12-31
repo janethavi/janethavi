@@ -8,9 +8,11 @@
  *   1. fetches each post from X's official oEmbed API (free, no account or key)
  *   2. adds it to src/data/x-posts.json, which src/pages/life-updates.astro imports
  *
- * Photos: oEmbed says a post has media but doesn't provide the files. Paste the
- * photo links after the post they belong to (on x.com: right-click the photo →
- * Copy image address) and they are saved full-size in src/assets/updates/:
+ * Photos: oEmbed says a post has media but doesn't provide the files, so their links
+ * come from FxTwitter (api.fxtwitter.com, a free third-party service, no key). If it
+ * is ever down, paste the photo links after the post they belong to (on x.com:
+ * right-click the photo → Copy image address). Either way they are saved full-size
+ * in src/assets/updates/:
  *
  *   npm run add:update -- <post link> "https://pbs.twimg.com/media/…" ["…"]
  *
@@ -77,6 +79,25 @@ async function fetchTweet(id) {
     throw new Error('not found — is the post deleted or the account private?');
   if (!res.ok) throw new Error(`X returned ${res.status}`);
   return res.json();
+}
+
+/**
+ * Links to all photos of a post, from FxTwitter. Only called for posts with media and
+ * no photos yet. A failure is only a warning: the post is still added, without photos.
+ */
+async function fetchPhotoLinks(id) {
+  try {
+    const res = await fetch(`https://api.fxtwitter.com/status/${id}`, {
+      headers: { 'User-Agent': 'life-updates-script/1.0' },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) throw new Error(`FxTwitter returned ${res.status}`);
+    const photos = (await res.json()).tweet?.media?.photos ?? [];
+    return photos.map((p) => p.url);
+  } catch (err) {
+    warn(`${id}: couldn't look up photos (${err.message})`);
+    return [];
+  }
 }
 
 /** Post ids contain their creation time (ms since X's epoch) in the bits above 22. */
@@ -194,6 +215,8 @@ async function downloadPhoto(link, id, n) {
 async function toPost(id, tweet, existing, photoLinks) {
   const { text, html, hasMedia } = await parseBody(tweet.html);
   const date = dateFrom(id);
+  const hasPhotos = (await readdir(IMAGE_DIR)).some((f) => f.startsWith(`${id}-`));
+  if (hasMedia && !photoLinks.length && !hasPhotos) photoLinks = await fetchPhotoLinks(id);
   for (const [i, photo] of photoLinks.entries()) await downloadPhoto(photo, id, i + 1);
   // Photos already in the repo for this post, in order (-1, -2, …).
   const images = (await readdir(IMAGE_DIR))
@@ -202,7 +225,7 @@ async function toPost(id, tweet, existing, photoLinks) {
 
   if (hasMedia && !images.length) {
     warn(
-      `${id} has a photo or video that X doesn't provide here. To show a photo, run this again with the photo link after the post link (on x.com: right-click the photo → Copy image address).`,
+      `${id} has a photo or video that couldn't be fetched automatically. To show a photo, run this again with the photo link after the post link (on x.com: right-click the photo → Copy image address).`,
     );
   }
   if (/(…|\.\.\.)$/.test(text)) warn(`${id} may be cut short by X, check the text`);
