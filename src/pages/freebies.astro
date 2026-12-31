@@ -47,13 +47,6 @@ const isExternal = (href: string) => href.startsWith('http');
   />
 
   <div class="mx-auto max-w-5xl px-6 py-14">
-    <div class="mb-12 text-center">
-      <h2 class="mb-4 text-4xl font-bold text-gray-900 md:text-5xl">Grab what you need</h2>
-      <p class="mx-auto max-w-md text-lg text-gray-500">
-        Guides and planners I wish I had earlier. All free!
-      </p>
-    </div>
-
     <!-- Cards: the whole card is the link -->
     <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
       {
@@ -82,7 +75,7 @@ const isExternal = (href: string) => href.startsWith('http');
               </div>
               <div class="flex flex-1 flex-col p-7">
                 <p class="mb-3 text-sm uppercase tracking-wider text-gray-500">{f.category}</p>
-                <h3 class="mb-3 text-2xl font-bold text-gray-900">{f.title}</h3>
+                <h2 class="mb-3 text-2xl font-bold text-gray-900">{f.title}</h2>
                 <p class="mb-8 leading-relaxed text-gray-500">{f.description}</p>
                 <div class="mt-auto">
                   {f.href ? (
